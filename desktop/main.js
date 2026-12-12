@@ -8,10 +8,16 @@ const { app, BrowserWindow, ipcMain, screen, dialog } = require('electron');
 const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs/promises');
+const fsSync = require('node:fs');
 const stateStore = require('./window-state');
 
 const APP_TITLE = '螺纹参数表';
-const PAGE = path.join(__dirname, '..', 'thread-params.html');
+/* 打包后 HTML 在 asar 之外（extraResources/renderer）；开发时用仓库根目录的构建产物。
+   用文件存在性判断而不是 app.isPackaged：两种布局都成立，且本地可复现验证。 */
+const PAGE_PACKAGED = path.join(process.resourcesPath, 'renderer', 'thread-params.html');
+const PAGE = fsSync.existsSync(PAGE_PACKAGED)
+  ? PAGE_PACKAGED
+  : path.join(__dirname, '..', 'thread-params.html');
 const ICON = path.join(__dirname, 'assets', 'icon.ico');
 const IS_SMOKE = process.argv.includes('--smoke');
 
@@ -136,7 +142,7 @@ if (!IS_SMOKE && !app.requestSingleInstanceLock()) {
   });
 
   app.whenReady().then(() => {
-    app.setAppUserModelId('local.thread-params');
+    app.setAppUserModelId('io.github.wenjaywu.threadparams');
 
     ipcMain.handle('pin:get', () => !!(win && !win.isDestroyed() && win.isAlwaysOnTop()));
     ipcMain.handle('pin:set', (_event, on) => {
