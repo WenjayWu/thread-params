@@ -1,17 +1,74 @@
 {
   "name": "thread-params-desktop",
   "productName": "螺纹参数表",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "螺纹参数表桌面外壳：常驻 SolidWorks 旁的置顶小窗",
+  "author": "WenjayWu <1927046693@qq.com>",
+  "license": "MIT",
   "main": "main.js",
   "private": true,
   "scripts": {
-    "start": "\"%LOCALAPPDATA%\\ThreadParamsApp\\electron\\electron.exe\" .",
+    "start": "electron .",
     "test": "node test/window-state.test.js",
     "smoke": "node smoke.js",
-    "icon": "python make-icon.py"
+    "icon": "python make-icon.py",
+    "stage": "node stage.mjs",
+    "dist": "npm run stage && electron-builder --win --publish never"
   },
   "devDependencies": {
-    "electron": "^45.7.0"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.wenjaywu.threadparams",
+    "productName": "螺纹参数表",
+    "copyright": "Copyright © 2026 吴文杰",
+    "asar": true,
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "window-state.js",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "renderer",
+        "to": "renderer"
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "螺纹参数表",
+      "artifactName": "thread-params-${version}-setup-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "thread-params-${version}-portable-${arch}.${ext}"
+    }
   }
 }

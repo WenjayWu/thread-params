@@ -11,3 +11,11 @@ desktop.ini
 # 临时文件
 *.tmp
 *.log
+
+# 发布产物 / 打包暂存
+desktop/renderer/
+desktop/dist/
+release/
+
+# 草稿区（含截图与临时脚本，不入公开仓）
+.scratch/

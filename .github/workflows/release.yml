@@ -1,0 +1,89 @@
+name: release
+
+# 推一个 v* tag 即触发：测试 → 构建单文件 HTML → 打包 Windows 应用 → 发 Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: 读取版本号并校验 tag
+        id: ver
+        shell: pwsh
+        run: |
+          $pkg = Get-Content desktop/package.json -Raw | ConvertFrom-Json
+          "version=$($pkg.version)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          if ("${{ github.ref_name }}" -ne "v$($pkg.version)") {
+            throw "tag ${{ github.ref_name }} 与 desktop/package.json 的版本 v$($pkg.version) 不一致"
+          }
+
+      - name: 构建单文件 HTML
+        run: node build.mjs
+
+      - name: 数值校验（212 项）
+        run: node tests/verify.js
+
+      - name: 出图冒烟（89 项）
+        run: node tests/svg-smoke.js
+
+      - name: 校验产物与源一致（防手改 HTML）
+        shell: pwsh
+        run: |
+          git diff --exit-code -- thread-params.html
+          if ($LASTEXITCODE -ne 0) {
+            throw "thread-params.html 与源文件不一致：请运行 node build.mjs 后提交产物"
+          }
+
+      - name: 安装桌面依赖
+        working-directory: desktop
+        run: npm ci
+
+      - name: 打包 Windows 应用
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist
+
+      - name: 整理发布产物
+        shell: pwsh
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          Copy-Item thread-params.html "thread-params-$v.html"
+          Get-ChildItem desktop/dist/*.exe | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB,1)}}
+
+      - name: 发布 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: 螺纹参数表 v${{ steps.ver.outputs.version }}
+          body: |
+            ## 下载
+
+            | 文件 | 适用 |
+            |---|---|
+            | `thread-params-${{ steps.ver.outputs.version }}-setup-x64.exe` | Windows 安装版：装到用户目录（免管理员），开始菜单 + 桌面快捷方式，启动即置顶小窗 |
+            | `thread-params-${{ steps.ver.outputs.version }}-portable-x64.exe` | 免安装绿色版：双击直接运行，不写注册表 |
+            | `thread-params-${{ steps.ver.outputs.version }}.html` | 单文件网页版：任何浏览器双击打开，零安装 |
+
+            > 两个 exe 未做代码签名，首次运行 Windows SmartScreen 可能提示「未知发布者」：点「更多信息 → 仍要运行」。介意可用 HTML 版。
+
+            覆盖范围、数值口径与已知限制见 [README](https://github.com/WenjayWu/thread-params#readme)。
+          files: |
+            thread-params-${{ steps.ver.outputs.version }}.html
+            desktop/dist/*.exe
