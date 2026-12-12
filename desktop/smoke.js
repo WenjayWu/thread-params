@@ -9,18 +9,38 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const exe = path.join(process.env.LOCALAPPDATA || '', 'ThreadParamsApp', 'electron', 'electron.exe');
+/* 运行时来源：
+   1. TP_ELECTRON 环境变量 —— 运行时被系统完整性标签挡住时，指定一份可执行的副本；
+   2. node_modules 里的 electron —— npm install 之后各平台通用。 */
+function resolveElectron() {
+  if (process.env.TP_ELECTRON) return process.env.TP_ELECTRON;
+  try {
+    const p = require('electron');
+    if (typeof p === 'string' && p) return p;
+  } catch (err) {
+    /* 未安装 electron：交给下面的报错分支 */
+  }
+  return '';
+}
+
+const exe = resolveElectron();
 const appDir = __dirname;
 const out = path.join(os.tmpdir(), 'tp-smoke-' + Date.now() + '.json');
 
-if (!fs.existsSync(exe)) {
-  console.error('找不到运行时：' + exe);
+if (!exe || !fs.existsSync(exe)) {
+  console.error('找不到 Electron 运行时：' + (exe || '(未安装)'));
+  console.error('请先在本目录执行 npm install，或用环境变量 TP_ELECTRON 指定 electron 可执行文件。');
   process.exit(1);
 }
 
 const child = spawn(exe, [appDir, '--smoke'], {
   env: Object.assign({}, process.env, { TP_SMOKE_OUT: out }),
   stdio: 'inherit'
+});
+
+child.on('error', function (err) {
+  console.error('启动 Electron 失败：' + err.message);
+  process.exit(1);
 });
 
 child.on('exit', function () {
