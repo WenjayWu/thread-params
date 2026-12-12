@@ -1,0 +1,16 @@
+{
+  "name": "thread-params-desktop",
+  "productName": "螺纹参数表",
+  "version": "0.2.0",
+  "description": "螺纹参数表桌面外壳：常驻 SolidWorks 旁的置顶小窗",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "\"%LOCALAPPDATA%\\ThreadParamsApp\\electron\\electron.exe\" .",
+    "test": "node test/window-state.test.js",
+    "icon": "python make-icon.py"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}
