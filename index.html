@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>螺纹参数表 · Thread Reference</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">M</span>
+    <div>
+      <h1>螺纹参数表</h1>
+      <p>Thread Reference · 基本尺寸 · 离线可用</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="seg" role="group" aria-label="单位">
+      <button class="seg-btn is-on" data-unit="mm">mm</button>
+      <button class="seg-btn" data-unit="in">inch</button>
+    </div>
+    <button class="btn ghost" id="btnPrint">打印 / PDF</button>
+  </div>
+</header>
+
+<main class="app">
+
+  <aside class="browser">
+    <div class="tabs">
+      <button class="tab is-on" data-tab="metric">公制 M</button>
+      <button class="tab" data-tab="gas">气动常用</button>
+      <button class="tab" data-tab="all">全部</button>
+    </div>
+
+    <div class="browser-tools">
+      <input id="q" type="search" placeholder="搜索：M8 / G1/4 / NPT / 10-32">
+      <select id="series" hidden></select>
+    </div>
+
+    <div class="list-scroll">
+      <table class="list" id="list"></table>
+    </div>
+
+    <div class="list-foot">
+      <span id="count"></span>
+      <span class="hint2">点行查看详情</span>
+    </div>
+  </aside>
+
+  <section class="detail">
+
+    <div class="card detail-head">
+      <div>
+        <div class="designation" id="designation">M8</div>
+        <div class="subtitle" id="subtitle"></div>
+      </div>
+      <div class="dh-right">
+        <label class="pitch-pick" id="pitchPick" hidden>
+          <span>螺距</span>
+          <select id="pitch"></select>
+        </label>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+
+    <div class="figs">
+      <figure class="card wide">
+        <figcaption>① 牙型剖面 <em>径向局部 · 非 1:1</em></figcaption>
+        <svg id="svgProfile" role="img" aria-label="螺纹牙型剖面图"></svg>
+      </figure>
+      <figure class="card">
+        <figcaption>② 外螺纹侧视</figcaption>
+        <svg id="svgSide" role="img" aria-label="外螺纹侧视图"></svg>
+      </figure>
+      <figure class="card">
+        <figcaption>③ 端视</figcaption>
+        <svg id="svgEnd" role="img" aria-label="螺纹端视图"></svg>
+      </figure>
+
+      <figure class="card wide">
+        <figcaption>④ 扫描切除刀口 <em>SolidWorks 建模用 · 非 1:1</em></figcaption>
+        <svg id="svgCut" role="img" aria-label="扫描切除刀口轮廓图"></svg>
+        <ol class="cut-steps">
+          <li><b>螺旋线</b>：直径取「螺旋线基准直径」（= d − 槽深 = (d + d₃)/2），螺距 = P，圈数 = 螺纹长度 ÷ P。这样刀口顶边正好落在大径圆上、底边落在 d₃ 圆上。</li>
+          <li><b>草图</b>：在过轴线的基准面上画刀口轮廓，槽口朝外，轮廓深度的中线对准螺旋线起点。</li>
+          <li><b>扫描切除</b>：轮廓 + 螺旋线为路径，方向沿轴线。</li>
+          <li><b>收尾</b>：端部倒角 45° × P（按图纸），否则首末牙是尖的。</li>
+        </ol>
+      </figure>
+    </div>
+
+    <div class="card params-card">
+      <div class="card-head">
+        <h3>参数表</h3>
+        <div class="head-actions">
+          <span class="unit-tag" id="unitTag"></span>
+          <button class="btn tiny" id="btnSvg">导出 SVG</button>
+        </div>
+      </div>
+      <table class="params" id="params"></table>
+      <ul class="notes" id="notes"></ul>
+    </div>
+
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>螺纹参数表 · Thread Reference</title>
+<style>
+/* ============================================================================
+ * styles.css — 螺纹参数表
+ * ========================================================================== */
+
+:root {
+  --bg: #0c1016;
+  --panel: #141b25;
+  --panel2: #19222e;
+  --line: #2b3849;
+  --line2: #37475c;
+  --text: #e9f2fb;
+  --muted: #a9bdd2;
+  --accent: #5aa9ff;
+  --accent-dim: #2c5f96;
+  --warn: #f0b866;
+  --radius: 12px;
+  --shadow: 0 1px 0 rgba(255, 255, 255, .03), 0 8px 24px rgba(0, 0, 0, .22);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background:
+    radial-gradient(1100px 560px at 12% -8%, #16202d 0%, transparent 62%),
+    var(--bg);
+  color: var(--text);
+  font: 14px/1.55 "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------- 顶栏 ---------------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(12, 16, 22, .84);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.brand { display: flex; align-items: center; gap: 11px; }
+
+.brand .logo {
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #2b6db8, #16344f);
+  border: 1px solid #3d6f9e;
+  font-weight: 700; font-size: 15px; color: #cfe6ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+
+.brand h1 { margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: .3px; }
+.brand p { margin: 1px 0 0; font-size: 10.5px; color: var(--muted); letter-spacing: .2px; }
+
+.top-actions { display: flex; align-items: center; gap: 10px; }
+
+.seg {
+  display: flex;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 2px;
+}
+.seg-btn {
+  border: 0; background: transparent; color: var(--muted);
+  padding: 5px 12px; border-radius: 6px;
+  font: inherit; font-size: 12px; cursor: pointer;
+}
+.seg-btn.is-on { background: var(--accent-dim); color: #eaf4ff; }
+
+/* ---------------- 布局 ---------------- */
+.app {
+  display: grid;
+  grid-template-columns: 452px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  max-width: 1660px;
+  margin: 0 auto;
+  padding: 16px 22px 44px;
+}
+
+/* ---------------- 左侧列表 ---------------- */
+.browser {
+  position: sticky;
+  top: 70px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 86px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.tabs { display: flex; gap: 2px; padding: 8px 8px 0; border-bottom: 1px solid var(--line); }
+
+.tab {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 4px 9px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 7px 7px 0 0;
+  border-bottom: 2px solid transparent;
+}
+.tab:hover { color: #cfe1f4; background: #18222e; }
+.tab.is-on { color: #eaf4ff; border-bottom-color: var(--accent); background: #16202c; }
+
+.browser-tools { display: flex; gap: 8px; padding: 10px 10px 8px; }
+
+#q {
+  flex: 1;
+  background: var(--panel2);
+  border: 1px solid var(--line2);
+  border-radius: 7px;
+  color: var(--text);
+  padding: 6px 9px;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+#q:focus { border-color: var(--accent); }
+
+#series {
+  background: var(--panel2);
+  border: 1px solid var(--line2);
+  border-radius: 7px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 6px;
+  outline: none;
+}
+#series option { background: #1a2330; }
+
+.list-scroll { overflow: auto; flex: 1; min-height: 220px; }
+.list-scroll::-webkit-scrollbar { width: 8px; }
+.list-scroll::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
+
+table.list { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+
+table.list thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  color: #a4b8cd;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .4px;
+  text-align: right;
+  padding: 6px 5px;
+  border-bottom: 1px solid var(--line2);
+  z-index: 2;
+}
+table.list thead th:first-child { text-align: left; padding-left: 12px; }
+
+table.list td {
+  padding: 5px 5px;
+  text-align: right;
+  font-size: 12px;
+  color: #cfdff0;
+  border-bottom: 1px solid #1e2836;
+}
+table.list td.spec {
+  text-align: left;
+  padding-left: 12px;
+  color: #eaf3ff;
+  font-weight: 500;
+  white-space: nowrap;
+}
+table.list td.spec i {
+  display: block;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 10px;
+  color: #93a9c1;
+  letter-spacing: .3px;
+}
+
+table.list tbody tr { cursor: pointer; }
+table.list tbody tr:hover td { background: #18222e; }
+table.list tbody tr.is-on td { background: #16324c; color: #eaf4ff; }
+table.list tbody tr.is-on td.spec { box-shadow: inset 3px 0 0 var(--accent); }
+table.list tbody tr.is-on td.spec i { color: #9dc2e8; }
+
+.list-foot {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10.5px;
+}
+.hint2 { color: #90a5bc; }
+
+/* ---------------- 右侧详情 ---------------- */
+.detail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px 14px;
+  margin: 0;
+  min-width: 0;
+}
+
+.detail-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+}
+
+.designation {
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: .4px;
+  line-height: 1.1;
+  background: linear-gradient(180deg, #ffffff, #a9c9ec);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.subtitle { color: var(--muted); font-size: 11.5px; margin-top: 5px; letter-spacing: .3px; }
+
+.dh-right { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+
+.pitch-pick { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11.5px; }
+.pitch-pick select {
+  background: var(--panel2);
+  border: 1px solid var(--line2);
+  color: var(--text);
+  border-radius: 7px;
+  padding: 5px 7px;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+.pitch-pick option { background: #1a2330; }
+
+.chips { display: flex; gap: 7px; flex-wrap: wrap; }
+.kpi {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 5px 10px;
+  min-width: 74px;
+}
+.kpi b { display: block; font-size: 14px; font-weight: 600; color: #eaf3ff; font-variant-numeric: tabular-nums; }
+.kpi span { display: block; font-size: 9.5px; color: var(--muted); letter-spacing: .3px; }
+
+/* 图 */
+.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.figs .wide { grid-column: 1 / -1; }
+
+figcaption {
+  font-size: 12px;
+  color: #c6d9ec;
+  letter-spacing: .4px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+figcaption em { font-style: normal; color: #93a9c1; font-size: 11px; }
+
+svg { display: block; width: 100%; height: auto; }
+
+/* 参数表 */
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.card-head h3 { margin: 0; font-size: 13px; font-weight: 600; color: #c6d8ea; letter-spacing: .3px; }
+.head-actions { display: flex; align-items: center; gap: 10px; }
+.unit-tag { font-size: 10.5px; color: var(--muted); }
+
+table.params { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.params td { padding: 5.5px 6px; border-bottom: 1px solid #1e2836; font-size: 13px; }
+table.params td.k { color: #bccfe4; width: 32%; }
+table.params td.v { color: #f0f7ff; font-weight: 500; width: 26%; }
+table.params td.n { color: #93a9c1; font-size: 11.5px; text-align: right; width: 42%; }
+table.params tr.sec td {
+  padding-top: 13px;
+  border-bottom: 0;
+  color: #7fbaff;
+  font-size: 10.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.notes { margin: 10px 0 0; padding-left: 18px; color: #a7bbd1; font-size: 12px; line-height: 1.65; }
+.notes li { margin-bottom: 3px; }
+
+/* ④ 刀口图下面的建模步骤 */
+.cut-steps {
+  margin: 8px 0 2px;
+  padding-left: 20px;
+  color: #a7bbd1;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.cut-steps li { margin-bottom: 2px; }
+.cut-steps b { color: #dcebff; font-weight: 600; }
+
+/* ---------------- 按钮 ---------------- */
+.btn {
+  border: 1px solid var(--line2);
+  background: linear-gradient(180deg, #1d2836, #16202c);
+  color: #cfe1f4;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: .15s;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); color: #f2f8ff; }
+.btn:active { transform: translateY(1px); }
+.btn.ghost { background: transparent; }
+.btn.tiny { padding: 3px 9px; font-size: 11px; }
+
+/* ---------------- 响应式 ---------------- */
+@media (max-width: 1080px) {
+  .app { grid-template-columns: 1fr; padding: 12px; }
+  .browser { position: static; max-height: 52vh; }
+  .figs { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .topbar { flex-wrap: wrap; padding: 10px 12px; }
+  .designation { font-size: 24px; }
+  .detail-head { align-items: flex-start; }
+}
+
+/* ---------------- 打印 ---------------- */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff !important; color: #111 !important; }
+  .topbar, .browser, .head-actions .btn { display: none !important; }
+  .app { display: block; padding: 0; max-width: none; }
+  .card { border: 1px solid #bbb !important; box-shadow: none !important; background: #fff !important; }
+  .designation { color: #111 !important; -webkit-text-fill-color: #111 !important; background: none !important; }
+  .kpi { border-color: #ccc !important; background: #f7f7f7 !important; }
+  .kpi b, .kpi span, .subtitle, figcaption { color: #111 !important; }
+  table.params td, table.params td.k, table.params td.v, table.params td.n { color: #111 !important; border-color: #ccc !important; }
+  .notes, .cut-steps, .cut-steps b { color: #111 !important; }
+  .figs { display: block; }
+  .card { break-inside: avoid; page-break-inside: avoid; margin-bottom: 8px; }
+  svg { max-height: 78mm; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">M</span>
+    <div>
+      <h1>螺纹参数表</h1>
+      <p>Thread Reference · 基本尺寸 · 离线可用</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="seg" role="group" aria-label="单位">
+      <button class="seg-btn is-on" data-unit="mm">mm</button>
+      <button class="seg-btn" data-unit="in">inch</button>
+    </div>
+    <button class="btn ghost" id="btnPrint">打印 / PDF</button>
+  </div>
+</header>
+
+<main class="app">
+
+  <aside class="browser">
+    <div class="tabs">
+      <button class="tab is-on" data-tab="metric">公制 M</button>
+      <button class="tab" data-tab="gas">气动常用</button>
+      <button class="tab" data-tab="all">全部</button>
+    </div>
+
+    <div class="browser-tools">
+      <input id="q" type="search" placeholder="搜索：M8 / G1/4 / NPT / 10-32">
+      <select id="series" hidden></select>
+    </div>
+
+    <div class="list-scroll">
+      <table class="list" id="list"></table>
+    </div>
+
+    <div class="list-foot">
+      <span id="count"></span>
+      <span class="hint2">点行查看详情</span>
+    </div>
+  </aside>
+
+  <section class="detail">
+
+    <div class="card detail-head">
+      <div>
+        <div class="designation" id="designation">M8</div>
+        <div class="subtitle" id="subtitle"></div>
+      </div>
+      <div class="dh-right">
+        <label class="pitch-pick" id="pitchPick" hidden>
+          <span>螺距</span>
+          <select id="pitch"></select>
+        </label>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+
+    <div class="figs">
+      <figure class="card wide">
+        <figcaption>① 牙型剖面 <em>径向局部 · 非 1:1</em></figcaption>
+        <svg id="svgProfile" role="img" aria-label="螺纹牙型剖面图"></svg>
+      </figure>
+      <figure class="card">
+        <figcaption>② 外螺纹侧视</figcaption>
+        <svg id="svgSide" role="img" aria-label="外螺纹侧视图"></svg>
+      </figure>
+      <figure class="card">
+        <figcaption>③ 端视</figcaption>
+        <svg id="svgEnd" role="img" aria-label="螺纹端视图"></svg>
+      </figure>
+
+      <figure class="card wide">
+        <figcaption>④ 扫描切除刀口 <em>SolidWorks 建模用 · 非 1:1</em></figcaption>
+        <svg id="svgCut" role="img" aria-label="扫描切除刀口轮廓图"></svg>
+        <ol class="cut-steps">
+          <li><b>螺旋线</b>：直径取「螺旋线基准直径」（= d − 槽深 = (d + d₃)/2），螺距 = P，圈数 = 螺纹长度 ÷ P。这样刀口顶边正好落在大径圆上、底边落在 d₃ 圆上。</li>
+          <li><b>草图</b>：在过轴线的基准面上画刀口轮廓，槽口朝外，轮廓深度的中线对准螺旋线起点。</li>
+          <li><b>扫描切除</b>：轮廓 + 螺旋线为路径，方向沿轴线。</li>
+          <li><b>收尾</b>：端部倒角 45° × P（按图纸），否则首末牙是尖的。</li>
+        </ol>
+      </figure>
+    </div>
+
+    <div class="card params-card">
+      <div class="card-head">
+        <h3>参数表</h3>
+        <div class="head-actions">
+          <span class="unit-tag" id="unitTag"></span>
+          <button class="btn tiny" id="btnSvg">导出 SVG</button>
+        </div>
+      </div>
+      <table class="params" id="params"></table>
+      <ul class="notes" id="notes"></ul>
+    </div>
+
+  </section>
+</main>
+
+<script>
+/* ==== data.js ==== */
+/* ============================================================================
+ * data.js — 螺纹标准数据（只存独立参数，中径/小径由 core.js 按基本牙型推导）
+ * ----------------------------------------------------------------------------
+ * 公制   ISO 261 / ISO 262     粗牙全系列 + 优选细牙
+ * 统一   ASME B1.1             UNC / UNF / UNEF
+ * 管螺纹 ISO 228-1 (G) / ISO 7-1 (R，锥 1:16)
+ * NPT    ASME B1.20.1          表值（L1/E1/L2/E2/L4），不做公式外推
+ * ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var MM_PER_IN = 25.4;
+
+  /* 公制：[大径 mm, 粗牙, 细牙1, 细牙2, ...] */
+  var METRIC = [
+    [1.0, 0.25, 0.2],
+    [1.2, 0.25, 0.2],
+    [1.4, 0.3, 0.2],
+    [1.6, 0.35, 0.2],
+    [1.8, 0.35, 0.2],
+    [2.0, 0.4, 0.25],
+    [2.2, 0.45, 0.25],
+    [2.5, 0.45, 0.35],
+    [3.0, 0.5, 0.35],
+    [3.5, 0.6, 0.35],
+    [4.0, 0.7, 0.5],
+    [4.5, 0.75, 0.5],
+    [5.0, 0.8, 0.5],
+    [6.0, 1.0, 0.75],
+    [7.0, 1.0, 0.75],
+    [8.0, 1.25, 1.0, 0.75],
+    [9.0, 1.25, 1.0],
+    [10.0, 1.5, 1.25, 1.0],
+    [11.0, 1.5, 1.0],
+    [12.0, 1.75, 1.5, 1.25],
+    [14.0, 2.0, 1.5, 1.25],
+    [16.0, 2.0, 1.5],
+    [18.0, 2.5, 2.0, 1.5],
+    [20.0, 2.5, 2.0, 1.5],
+    [22.0, 2.5, 2.0, 1.5],
+    [24.0, 3.0, 2.0],
+    [27.0, 3.0, 2.0],
+    [30.0, 3.5, 3.0, 2.0],
+    [33.0, 3.5, 3.0, 2.0],
+    [36.0, 4.0, 3.0],
+    [39.0, 4.0, 3.0],
+    [42.0, 4.5, 3.0],
+    [45.0, 4.5, 3.0],
+    [48.0, 5.0, 3.0],
+    [52.0, 5.0, 4.0],
+    [56.0, 5.5, 4.0],
+    [60.0, 5.5, 4.0],
+    [64.0, 6.0, 4.0]
+  ];
+
+  /* 统一：[编号/分数, 大径 in, UNC, UNF, UNEF] */
+  var UNIFIED = [
+    ['#0', 0.06, null, 80, null],
+    ['#1', 0.073, 64, 72, null],
+    ['#2', 0.086, 56, 64, null],
+    ['#3', 0.099, 48, 56, null],
+    ['#4', 0.112, 40, 48, null],
+    ['#5', 0.125, 40, 44, null],
+    ['#6', 0.138, 32, 40, null],
+    ['#8', 0.164, 32, 36, null],
+    ['#10', 0.19, 24, 32, null],
+    ['#12', 0.216, 24, 28, 32],
+    ['1/4', 0.25, 20, 28, 32],
+    ['5/16', 0.3125, 18, 24, 32],
+    ['3/8', 0.375, 16, 24, 32],
+    ['7/16', 0.4375, 14, 20, 28],
+    ['1/2', 0.5, 13, 20, 28],
+    ['9/16', 0.5625, 12, 18, 24],
+    ['5/8', 0.625, 11, 18, 24],
+    ['3/4', 0.75, 10, 16, 20],
+    ['7/8', 0.875, 9, 14, 20],
+    ['1', 1.0, 8, 12, 18],
+    ['1-1/8', 1.125, 7, 12, 18],
+    ['1-1/4', 1.25, 7, 12, 18],
+    ['1-3/8', 1.375, 6, 12, 18],
+    ['1-1/2', 1.5, 6, 12, 18]
+  ];
+
+  /* 管螺纹：[尺寸, 大径 mm, TPI, 基准长度 mm, 攻丝钻 G(80%), 攻丝钻 R(95%)] */
+  var BSP = [
+    ['1/16', 7.723, 28, 4.0, 6.6, 6.8],
+    ['1/8', 9.728, 28, 4.0, 8.6, 8.8],
+    ['1/4', 13.157, 19, 6.0, 11.5, 11.8],
+    ['3/8', 16.662, 19, 6.4, 15.0, 15.3],
+    ['1/2', 20.955, 14, 8.2, 18.7, 19.1],
+    ['5/8', 22.911, 14, 8.2, 20.7, 21.1],
+    ['3/4', 26.441, 14, 9.5, 24.2, 24.6],
+    ['7/8', 30.201, 14, 9.5, 28.0, 28.3],
+    ['1', 33.249, 11, 10.4, 30.4, 30.9],
+    ['1-1/8', 37.897, 11, 10.4, 35.1, 35.5],
+    ['1-1/4', 41.91, 11, 12.7, 39.1, 39.5],
+    ['1-3/8', 44.323, 11, 12.7, 41.5, 42.0],
+    ['1-1/2', 47.803, 11, 12.7, 45.0, 45.4],
+    ['1-5/8', 52.883, 11, 15.9, 50.1, 50.5],
+    ['1-3/4', 53.746, 11, 15.9, 50.9, 51.4],
+    ['1-7/8', 56.998, 11, 15.9, 54.2, 54.6],
+    ['2', 59.614, 11, 15.9, 56.6, 57.0],
+    ['2-1/4', 65.71, 11, 17.5, 62.6, 63.1],
+    ['2-1/2', 75.184, 11, 17.5, 72.2, 72.7],
+    ['2-3/4', 81.534, 11, 20.6, 78.5, 79.0],
+    ['3', 87.884, 11, 20.6, 84.9, 85.4],
+    ['3-1/4', 93.98, 11, 23.0, 91.0, 91.5],
+    ['3-1/2', 100.33, 11, 23.0, 97.3, 97.8],
+    ['4', 113.03, 11, 25.4, 110.0, 110.5]
+  ];
+
+  /* NPT：[尺寸, TPI, L1, E1, L2, E2, L4, 大端外径 D, 攻丝钻 mm]（后 7 项为英寸） */
+  var NPT = [
+    ['1/16', 27, 0.1600, 0.28118, 0.2611, 0.2875, 0.3896, 0.313, null],
+    ['1/8', 27, 0.1615, 0.37360, 0.2639, 0.38000, 0.3924, 0.405, 8.6106],
+    ['1/4', 18, 0.2278, 0.49163, 0.4018, 0.50250, 0.5946, 0.540, 11.113],
+    ['3/8', 18, 0.2400, 0.62701, 0.4078, 0.63750, 0.6006, 0.675, 14.684],
+    ['1/2', 14, 0.3200, 0.77843, 0.5337, 0.79178, 0.7815, 0.840, 18.2563],
+    ['3/4', 14, 0.3390, 0.98887, 0.5457, 1.00178, 0.7935, 1.050, 23.4156],
+    ['1', 11.5, 0.4000, 1.23863, 0.6828, 1.25631, 0.9845, 1.315, 29.3688],
+    ['1-1/4', 11.5, 0.4200, 1.58338, 0.7068, 1.60131, 1.0085, 1.660, 38.1],
+    ['1-1/2', 11.5, 0.4200, 1.82234, 0.7235, 1.84131, 1.0252, 1.900, 44.0531],
+    ['2', 11.5, 0.4360, 2.29627, 0.7565, 2.31630, 1.0582, 2.375, null]
+  ];
+
+  var D = {
+    MM_PER_IN: MM_PER_IN,
+    METRIC: METRIC,
+    UNIFIED: UNIFIED,
+    BSP: BSP,
+    NPT: NPT
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = D;
+  else root.ThreadData = D;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+
+/* ==== core.js ==== */
+/* ============================================================================
+ * core.js — 螺纹几何计算内核（无 DOM，可被 Node require 做校验）
+ * ----------------------------------------------------------------------------
+ * 基本牙型（ISO 68-1 / ASME B1.1）：
+ *   H = P / (2·tan(θ/2))
+ *   60°：H = 0.866025P，d2 = d − 3/4·H，d1 = d − 5/4·H，牙高 h = 5/8·H
+ *   55°：H = 0.960491P，d2 = d − 2/3·H，d1 = d − 4/3·H，牙高 h = 2/3·H
+ * 外螺纹牙底另给 d3 = d − 1.226869P（ISO 965-1 设计值），与内螺纹 d1 区分。
+ * 全部为基本尺寸（零公差）。
+ * ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var MM = 25.4;
+  var SQRT3_2 = Math.sqrt(3) / 2;
+  var DEG = Math.PI / 180;
+
+  function frac(x) { return x - Math.floor(x); }
+
+  /* ---------------- 基本牙型 ---------------- */
+
+  function isoDims(d, P) {
+    var H = SQRT3_2 * P;
+    return {
+      model: 'iso', angle: 60, H: H,
+      h1: 0.625 * H,
+      d2: d - 0.75 * H,
+      d1: d - 1.25 * H,
+      d3: d - 1.226869 * P
+    };
+  }
+
+  function whitDims(d, P) {
+    var H = P / (2 * Math.tan(27.5 * DEG));
+    return {
+      model: 'whitworth', angle: 55, H: H,
+      h1: (2 / 3) * H,
+      d2: d - (2 / 3) * H,
+      d1: d - (4 / 3) * H,
+      d3: d - (4 / 3) * H
+    };
+  }
+
+  /* ---------------- 规格构造 ---------------- */
+
+  function makeSpec(o) {
+    return {
+      family: o.family,
+      familyLabel: o.familyLabel || '',
+      standard: o.standard || '',
+      designation: o.designation || '',
+      model: o.model,
+      d: o.d,
+      P: o.P,
+      tpi: o.tpi || (o.P ? MM / o.P : null),
+      taper: o.taper || 0,
+      npt: o.npt || null,
+      bsp: o.bsp || null,
+      tapDrill: o.tapDrill == null ? null : o.tapDrill,
+      notes: o.notes || []
+    };
+  }
+
+  function metricSpec(d, P, coarse) {
+    var isCoarse = Math.abs(P - coarse) < 1e-9;
+    return makeSpec({
+      family: 'metric',
+      familyLabel: '公制 ISO',
+      standard: 'ISO 261 / ISO 68-1',
+      designation: 'M' + trimNum(d) + (isCoarse ? '' : '×' + trimNum(P)),
+      model: 'iso',
+      d: d, P: P
+    });
+  }
+
+  function unifiedSpec(label, dIn, tpi, seriesLabel) {
+    return makeSpec({
+      family: 'unified',
+      familyLabel: '统一螺纹',
+      standard: 'ASME B1.1',
+      designation: label + '-' + tpi + ' ' + seriesLabel,
+      model: 'iso',
+      d: dIn * MM,
+      P: MM / tpi,
+      tpi: tpi
+    });
+  }
+
+  function bspSpec(label, dMm, tpi, gauge, taper, tapDrill) {
+    return makeSpec({
+      family: taper ? 'bspt' : 'bspp',
+      familyLabel: taper ? '管螺纹 R（锥）' : '管螺纹 G（平行）',
+      standard: taper ? 'ISO 7-1' : 'ISO 228-1',
+      designation: (taper ? 'R' : 'G') + ' ' + label,
+      model: 'whitworth',
+      d: dMm,
+      P: MM / tpi,
+      tpi: tpi,
+      taper: taper ? 1 / 32 : 0,
+      bsp: { gauge: gauge, label: label },
+      tapDrill: tapDrill,
+      notes: taper
+        ? ['R 系列锥度 1:16，表中大径为基准平面处尺寸，沿轴向每 16 mm 直径变化 1 mm。']
+        : ['G 系列为平行螺纹，尺寸即大径；密封靠端面或 O 圈，不靠牙侧。']
+    });
+  }
+
+  function nptSpec(row, dryseal) {
+    var label = row[0], tpi = row[1], L1 = row[2], E1 = row[3],
+      L2 = row[4], E2 = row[5], L4 = row[6], D = row[7], drill = row[8];
+    return makeSpec({
+      family: dryseal ? 'nptf' : 'npt',
+      familyLabel: dryseal ? 'NPTF 干密封' : 'NPT 锥管螺纹',
+      standard: dryseal ? 'ASME B1.20.3' : 'ASME B1.20.1',
+      designation: (dryseal ? 'NPTF ' : 'NPT ') + label,
+      model: 'npt',
+      d: D * MM,
+      P: MM / tpi,
+      tpi: tpi,
+      taper: 1 / 32,
+      npt: { L1: L1, E1: E1, L2: L2, E2: E2, L4: L4, D: D, drill: drill, label: label },
+      tapDrill: drill,
+      notes: dryseal
+        ? ['NPTF 与 NPT 基本牙型尺寸相同，靠牙顶/牙底过盈实现干密封。']
+        : ['NPT 采用 ASME B1.20.1 表值（L1/E1/L2/E2/L4 均为英寸），不做公式外推。']
+    });
+  }
+
+  /* ---------------- 扫描切除刀口（SolidWorks 建模用） ----------------
+   * 刀口 = 外螺纹的「牙槽」截面：顶边落在大径圆 d 上，底边落在牙底 d3 上。
+   *   槽口宽 wTop = P − 牙顶宽 b
+   *   槽深 h3   = (d − d3) / 2        （ISO：0.61343P；55°：0.64033P；NPT：0.8P）
+   *   槽底宽 wBot = wTop − 2·h3·tan(α/2)
+   *   圆角 r     = 与两侧牙侧相切的最大圆弧（ISO 为 H/6 = 0.14434P）
+   * 螺旋线基准直径 D_h = d − h3：轮廓深度的中点落在螺旋线上时，
+   * 顶边正好在大径、底边正好在 d3，扫描切除得到的就是基本牙型。
+   * ------------------------------------------------------------------ */
+
+  function cutProfile(res) {
+    var P = res.P;
+    var beta = (res.angle / 2) * DEG;
+    var t = Math.tan(beta);
+    var depth, crestFlat;
+
+    if (res.model === 'npt') {
+      depth = res.h1;                       // 0.8P：NPT 牙高
+      crestFlat = Math.max(P - 2 * depth * t, 0) / 2;   // 顶/底等宽
+    } else if (res.model === 'whitworth') {
+      depth = (res.d - res.d3) / 2;          // 2H/3 = 0.64033P
+      crestFlat = P / 6;
+    } else {
+      depth = (res.d - res.d3) / 2;          // 0.61343P，到外螺纹牙底 d3
+      crestFlat = 0.125 * P;                 // 牙顶宽 b = P/8
+    }
+
+    var wTop = P - crestFlat;
+    var wBot = Math.max(wTop - 2 * depth * t, 0);
+    // 与两侧牙侧相切、最低点落在 d3 上的圆弧半径（60° 即 H/6 = 0.14434P；
+    // 55° 即 0.13733P，与 BS 84 的惠氏圆弧一致）。NPT 为平底，不给圆弧。
+    var rRoot = res.model === 'npt'
+      ? 0
+      : (wBot / 2) * Math.cos(beta) / (1 - Math.sin(beta));
+
+    return {
+      angle: res.angle,
+      halfAngle: res.angle / 2,
+      depth: depth,
+      crestFlat: crestFlat,
+      wTop: wTop,
+      wBot: wBot,
+      rRoot: rRoot,
+      helixDia: res.d - depth,
+      turnsPer: 1 / P
+    };
+  }
+
+  /* ---------------- 计算 ---------------- */
+
+  function compute(spec) {
+    var d = spec.d, P = spec.P, r;
+
+    if (spec.model === 'npt') {
+      var n = spec.npt;
+      var h = 0.8 * P;                 // mm
+      var hIn = 0.8 / (spec.tpi || (MM / P));    // 同一牙高换算成英寸（NPT 表值是英寸）
+      r = {
+        model: 'npt', angle: 60, H: SQRT3_2 * P, h1: h,
+        d2: n.E1 * MM,
+        d1: (n.E1 - 2 * hIn) * MM,
+        d3: (n.E1 - 2 * hIn) * MM
+      };
+      r.npt = {
+        E1: n.E1 * MM, E2: n.E2 * MM,
+        L1: n.L1 * MM, L2: n.L2 * MM, L4: n.L4 * MM,
+        D: n.D * MM,
+        dSmall: (n.D - n.L4 / 16) * MM,
+        taper: 1 / 16
+      };
+    } else {
+      r = spec.model === 'whitworth' ? whitDims(d, P) : isoDims(d, P);
+    }
+
+    var out = {
+      spec: spec,
+      family: spec.family,
+      familyLabel: spec.familyLabel,
+      standard: spec.standard,
+      designation: spec.designation,
+      model: r.model,
+      angle: r.angle,
+      d: d, P: P,
+      tpi: spec.tpi || MM / P,
+      H: r.H,
+      h1: r.h1,
+      d2: r.d2,
+      d1: r.d1,
+      d3: r.d3,
+      taper: spec.taper || 0,
+      npt: r.npt || null,
+      notes: (spec.notes || []).slice()
+    };
+
+    out.tapDrill = spec.tapDrill != null ? spec.tapDrill : d - P;
+    out.drillSug = Math.round(out.tapDrill * 10) / 10;
+    out.crestWidth = out.model === 'whitworth' ? P / 6 : 0.125 * P;
+    out.rootWidth = out.model === 'whitworth' ? P / 6 : 0.25 * P;
+    out.cut = cutProfile(out);
+
+    if (out.model === 'whitworth') {
+      out.notes.push('55° 惠氏牙型牙顶/牙底为圆弧，d1 为基本值，实际牙底更饱满。');
+    }
+    if (out.d2 <= 0 || out.d1 <= 0) {
+      out.notes.push('警告：牙距相对大径过大，几何已退化。');
+    }
+    return out;
+  }
+
+  /* ---------------- 牙型轮廓 ---------------- */
+
+  function profileTISO(phase) {
+    var x = phase > 0.5 ? phase - 1 : phase;
+    var ax = Math.abs(x);
+    if (ax <= 0.0625) return 1;
+    if (ax >= 0.375) return 0;
+    return 1 - (ax - 0.0625) / 0.3125;
+  }
+
+  function profileTWhit(phase) {
+    var x = phase > 0.5 ? phase - 1 : phase;
+    var ax = Math.abs(x);
+    var flat = 0.0868;
+    if (ax <= flat) return 1;
+    if (ax >= 0.5 - flat) return 0;
+    return 1 - (ax - flat) / (0.5 - 2 * flat);
+  }
+
+  function profileT(res, phase) {
+    return res.model === 'whitworth' ? profileTWhit(phase) : profileTISO(phase);
+  }
+
+  function profilePoints(res, samples) {
+    samples = samples || 64;
+    var P = res.P, R = res.d / 2, h = res.h1;
+    var pts = [];
+    for (var i = 0; i <= samples; i++) {
+      var x = -0.5 + i / samples;
+      var t = profileT(res, frac(x + 1));
+      pts.push([x * P, R - h * (1 - t)]);
+    }
+    return pts;
+  }
+
+  /* ---------------- 小工具 ---------------- */
+
+  var COARSE = {
+    1: 0.25, 1.2: 0.25, 1.4: 0.3, 1.6: 0.35, 1.8: 0.35, 2: 0.4, 2.2: 0.45,
+    2.5: 0.45, 3: 0.5, 3.5: 0.6, 4: 0.7, 4.5: 0.75, 5: 0.8, 6: 1.0, 7: 1.0,
+    8: 1.25, 9: 1.25, 10: 1.5, 11: 1.5, 12: 1.75, 14: 2.0, 16: 2.0, 18: 2.5,
+    20: 2.5, 22: 2.5, 24: 3.0, 27: 3.0, 30: 3.5, 33: 3.5, 36: 4.0, 39: 4.0,
+    42: 4.5, 45: 4.5, 48: 5.0, 52: 5.0, 56: 5.5, 60: 5.5, 64: 6.0
+  };
+
+  function coarseOf(d) { return COARSE[Math.round(d * 100) / 100] || null; }
+
+  function trimNum(x) {
+    return String(Math.round(x * 1000) / 1000);
+  }
+
+  var Core = {
+    MM: MM,
+    isoDims: isoDims,
+    whitDims: whitDims,
+    metricSpec: metricSpec,
+    unifiedSpec: unifiedSpec,
+    bspSpec: bspSpec,
+    nptSpec: nptSpec,
+    compute: compute,
+    cutProfile: cutProfile,
+    profileT: profileT,
+    profilePoints: profilePoints,
+    coarseOf: coarseOf,
+    trimNum: trimNum
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = Core;
+  else root.ThreadCore = Core;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+
+/* ==== draw.js ==== */
+/* ============================================================================
+ * draw.js — 三张 SVG 工程图：牙型剖面 / 外螺纹侧视 / 端视
+ * 全部由 core.js 的计算结果驱动，不写死任何尺寸。
+ * ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var C = root.ThreadCore;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+
+  function len(v, opt) {
+    if (v == null || isNaN(v)) return '—';
+    return (opt && opt.unit === 'in') ? (v / 25.4).toFixed(4) : v.toFixed(3);
+  }
+
+  function unitLabel(opt) { return (opt && opt.unit === 'in') ? 'in' : 'mm'; }
+
+  function txt(x, y, s, cls, anchor) {
+    return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" class="' + (cls || 'svg-t') +
+      '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + s + '</text>';
+  }
+
+  function line(x1, y1, x2, y2, cls, extra) {
+    return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) +
+      '" y2="' + y2.toFixed(1) + '" class="' + (cls || 'svg-dim') + '"' + (extra || '') + '/>';
+  }
+
+  function dimH(x1, x2, y, label, marker) {
+    return line(x1, y, x2, y, 'svg-dim', marker) + txt((x1 + x2) / 2, y - 6, label, 'svg-dimt', 'middle');
+  }
+
+  function dimV(x, y1, y2, label, side) {
+    var t = line(x, y1, x, y2, 'svg-dim', ' marker-start="url(#arr)" marker-end="url(#arr)"');
+    t += txt(x + (side === 'left' ? -8 : 8), (y1 + y2) / 2 + 4, label, 'svg-dimt', side === 'left' ? 'end' : 'start');
+    return t;
+  }
+
+  var DEFS =
+    '<defs>' +
+    '<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">' +
+    '<path d="M0,0 L10,5 L0,10 z" fill="#7f93ab"/></marker>' +
+    '<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+    '<line x1="0" y1="0" x2="0" y2="7" stroke="#33465e" stroke-width="1"/></pattern>' +
+    '</defs>';
+
+  /* ============================ ① 牙型剖面 ============================ */
+
+  function drawProfile(svg, res, opt) {
+    opt = opt || {};
+    var W = 760, H = 348;
+    var P = res.P, R = res.d / 2, r2 = res.d2 / 2, r1 = res.d1 / 2, h = res.h1;
+    var yMin = r1 - 0.42 * P, yMax = R + 0.40 * P;
+    var xMin = -1.35 * P, xMax = 1.35 * P;
+    var ml = 104, mr = 132, mt = 62, mb = 46;
+    var s = Math.min((W - ml - mr) / (xMax - xMin), (H - mt - mb) / (yMax - yMin));
+    var ox = ml + ((W - ml - mr) - (xMax - xMin) * s) / 2 - xMin * s;
+    var oy = mt + ((H - mt - mb) - (yMax - yMin) * s) / 2;
+    function X(x) { return ox + x * s; }
+    function Y(r) { return oy + (yMax - r) * s; }
+
+    var out = [DEFS];
+    var n = 520, pts = [], i, x, t, r;
+
+    for (i = 0; i <= n; i++) {
+      x = xMin + (xMax - xMin) * i / n;
+      t = C.profileT(res, ((x / P) % 1 + 1) % 1);
+      pts.push([x, R - h * (1 - t)]);
+    }
+
+    // 实体
+    var dPath = 'M ' + X(pts[0][0]).toFixed(1) + ' ' + Y(yMin).toFixed(1);
+    for (i = 0; i < pts.length; i++) dPath += ' L ' + X(pts[i][0]).toFixed(1) + ' ' + Y(pts[i][1]).toFixed(1);
+    dPath += ' L ' + X(pts[pts.length - 1][0]).toFixed(1) + ' ' + Y(yMin).toFixed(1) + ' Z';
+    out.push('<path d="' + dPath + '" fill="#1a2a3d"/>');
+    out.push('<path d="' + dPath + '" fill="url(#hatch)" opacity=".5"/>');
+
+    // 内螺纹轮廓（外移示意间隙）
+    var gap = 0.09 * h, ip = 'M ';
+    for (i = 0; i <= n; i++) {
+      x = xMin + (xMax - xMin) * i / n;
+      t = C.profileT(res, ((x / P) % 1 + 1) % 1);
+      ip += (i ? ' L ' : '') + X(x).toFixed(1) + ' ' + Y(R - h * (1 - t) + gap).toFixed(1);
+    }
+    out.push('<path d="' + ip + '" fill="none" stroke="#f0b866" stroke-width="1.5" stroke-dasharray="7 4"/>');
+    out.push('<path d="' + ip + ' L ' + X(xMax).toFixed(1) + ' ' + Y(yMax).toFixed(1) +
+      ' L ' + X(xMin).toFixed(1) + ' ' + Y(yMax).toFixed(1) + ' Z" fill="url(#hatch)" opacity=".22"/>');
+
+    // 外轮廓
+    var lp = '';
+    for (i = 0; i < pts.length; i++) lp += (i ? ' L ' : 'M ') + X(pts[i][0]).toFixed(1) + ' ' + Y(pts[i][1]).toFixed(1);
+    out.push('<path d="' + lp + '" fill="none" stroke="#7cc4ff" stroke-width="2.2" stroke-linejoin="round"/>');
+
+    // 中径线 / 大径线
+    out.push(line(X(xMin), Y(r2), X(xMax), Y(r2), 'svg-center'));
+    out.push(line(X(xMin), Y(R), X(xMax), Y(R), 'svg-thin-dash'));
+
+    // 牙型角（标在中间那个牙的牙顶；cx 必须走 X() 换算，不能直接写 0）
+    var cx = X(0), cy = Y(R), fl = 0.32 * P * s;
+    var ang = (res.angle / 2) * Math.PI / 180;
+    out.push(line(cx, cy, cx - Math.sin(ang) * fl, cy + Math.cos(ang) * fl, 'svg-thin'));
+    out.push(line(cx, cy, cx + Math.sin(ang) * fl, cy + Math.cos(ang) * fl, 'svg-thin'));
+    out.push('<path d="M ' + (cx - 15).toFixed(1) + ' ' + (cy + 21).toFixed(1) +
+      ' A 26 26 0 0 0 ' + (cx + 15).toFixed(1) + ' ' + (cy + 21).toFixed(1) +
+      '" fill="none" stroke="#9fb3c8" stroke-width="1.1"/>');
+    out.push(txt(cx, cy + 45, res.angle + '°', 'svg-ann', 'middle'));
+
+    // 螺距
+    out.push(line(X(0), Y(R) - 16, X(0), Y(R + 0.34 * P), 'svg-thin-dash'));
+    out.push(line(X(P), Y(R) - 16, X(P), Y(R + 0.34 * P), 'svg-thin-dash'));
+    out.push(dimH(X(0), X(P), Y(R + 0.28 * P), 'P = ' + len(P, opt) + ' ' + unitLabel(opt),
+      ' marker-start="url(#arr)" marker-end="url(#arr)"'));
+
+    // 牙顶宽
+    var b = res.crestWidth;
+    out.push(line(X(-b / 2), Y(R) - 4, X(-b / 2), Y(R) - 26, 'svg-thin-dash'));
+    out.push(line(X(b / 2), Y(R) - 4, X(b / 2), Y(R) - 26, 'svg-thin-dash'));
+    out.push(dimH(X(-b / 2), X(b / 2), Y(R) - 20, 'b = ' + len(b, opt),
+      ' marker-start="url(#arr)" marker-end="url(#arr)"'));
+
+    // 牙高
+    var hx = X(xMax - 0.05 * P);
+    out.push(line(X(xMin), Y(R), hx + 8, Y(R), 'svg-thin-dash'));
+    out.push(line(X(xMin), Y(r1), hx + 8, Y(r1), 'svg-thin-dash'));
+    out.push(dimV(hx, Y(R), Y(r1), 'h = ' + len(h, opt)));
+
+    // 直径引线
+    var rows = [['d', res.d, R], ['d₂', res.d2, r2], ['d₁', res.d1, r1]];
+    for (i = 0; i < rows.length; i++) {
+      out.push(line(X(xMax - 0.06 * P), Y(rows[i][2]), X(xMax) + 30, Y(rows[i][2]), 'svg-leader'));
+      out.push(txt(X(xMax) + 34, Y(rows[i][2]) + 4, rows[i][0] + ' = ' + len(rows[i][1], opt), 'svg-lbl', 'start'));
+    }
+
+    out.push(txt(ml - 10, H - 12, '纵轴 = 半径方向（向上为外径）· 内螺纹轮廓外移 ' +
+      (gap * 1000).toFixed(0) + ' µm 以示意间隙 · 非 1:1', 'svg-note', 'start'));
+    out.push(txt(W - 14, H - 12, '基本牙型 · 零公差', 'svg-note', 'end'));
+
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML = out.join('');
+  }
+
+  /* ============================ ② 外螺纹侧视 ============================ */
+
+  function drawSide(svg, res, opt) {
+    opt = opt || {};
+    var W = 430, H = 300;
+    var nPitch = 5;
+    var L = nPitch * res.P;
+    var R = res.d / 2, r1 = res.d1 / 2;
+    var ml = 34, mr = 92, mt = 52, mb = 42;
+    var s = Math.min((W - ml - mr) / L, (H - mt - mb) / res.d);
+    var x0 = ml + ((W - ml - mr) - L * s) / 2;
+    var cy = mt + (H - mt - mb) / 2;
+    var Rp = R * s, r1p = r1 * s, xe = x0 + L * s;
+
+    var out = [DEFS];
+    out.push('<rect x="' + x0.toFixed(1) + '" y="' + (cy - Rp).toFixed(1) + '" width="' + (L * s).toFixed(1) +
+      '" height="' + (2 * Rp).toFixed(1) + '" fill="#1a2a3d" stroke="#7cc4ff" stroke-width="2" rx="1"/>');
+    out.push(line(x0, cy - r1p, xe, cy - r1p, 'svg-thin'));
+    out.push(line(x0, cy + r1p, xe, cy + r1p, 'svg-thin'));
+
+    // 牙距刻线
+    for (var k = 0; k <= nPitch; k++) {
+      var xx = x0 + k * res.P * s;
+      out.push(line(xx, cy - Rp, xx, cy - Rp + Math.min(Rp * 0.42, 9), 'svg-thin'));
+      out.push(line(xx, cy + Rp, xx, cy + Rp - Math.min(Rp * 0.42, 9), 'svg-thin'));
+    }
+
+    // 螺距尺寸
+    var px1 = x0 + 1 * res.P * s, px2 = x0 + 2 * res.P * s;
+    out.push(line(px1, cy - Rp - 6, px1, cy - Rp - 26, 'svg-thin-dash'));
+    out.push(line(px2, cy - Rp - 6, px2, cy - Rp - 26, 'svg-thin-dash'));
+    out.push(dimH(px1, px2, cy - Rp - 20, 'P', ' marker-start="url(#arr)" marker-end="url(#arr)"'));
+    out.push(txt((px1 + px2) / 2, cy - Rp - 34, len(res.P, opt) + ' ' + unitLabel(opt), 'svg-dimt', 'middle'));
+
+    // 直径
+    out.push(line(xe, cy - Rp, xe + 24, cy - Rp, 'svg-leader'));
+    out.push(line(xe, cy + Rp, xe + 24, cy + Rp, 'svg-leader'));
+    out.push(dimV(xe + 24, cy - Rp, cy + Rp, 'd = ' + len(res.d, opt), 'right'));
+
+    out.push(txt(x0, cy + Rp + 26, nPitch + ' 个牙距示意 · 右旋', 'svg-note', 'start'));
+    out.push(txt(W - 12, H - 10, res.taper ? '锥度 1:16（直径沿轴向变化）' : '平行螺纹（无锥度）', 'svg-note', 'end'));
+
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML = out.join('');
+  }
+
+  /* ============================ ③ 端视 ============================ */
+
+  function drawEnd(svg, res, opt) {
+    opt = opt || {};
+    var W = 430, H = 300;
+    var cx = W / 2, cy = H / 2 - 8;
+    var R = res.d / 2, r2 = res.d2 / 2, r1 = res.d1 / 2;
+    var s = 92 / Math.max(R, 1e-6);
+
+    var out = [DEFS];
+    out.push(line(cx - 118, cy, cx + 118, cy, 'svg-center'));
+    out.push(line(cx, cy - 118, cx, cy + 118, 'svg-center'));
+    out.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * s).toFixed(1) +
+      '" fill="none" stroke="#7cc4ff" stroke-width="2"/>');
+    out.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + (r2 * s).toFixed(1) +
+      '" fill="none" stroke="#9fb3c8" stroke-width="1.1" stroke-dasharray="10 3 2 3"/>');
+    out.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + (r1 * s).toFixed(1) +
+      '" fill="none" stroke="#7cc4ff" stroke-width="1.1"/>');
+
+    var items = [['d', res.d, R], ['d₂', res.d2, r2], ['d₁', res.d1, r1]];
+    for (var i = 0; i < items.length; i++) {
+      var ang = -Math.PI / 2 - 0.42 - i * 0.40;
+      var px = cx + Math.cos(ang) * items[i][2] * s;
+      var py = cy + Math.sin(ang) * items[i][2] * s;
+      var lx = cx + Math.cos(ang) * 128, ly = cy + Math.sin(ang) * 128;
+      out.push(line(px, py, lx, ly, 'svg-leader'));
+      out.push(txt(lx + (i === 2 ? -6 : 4), ly, items[i][0] + ' = ' + len(items[i][1], opt),
+        'svg-note', i === 2 ? 'end' : 'start'));
+    }
+    out.push(txt(cx, H - 12, '右旋（顺时针旋入）· 三径关系', 'svg-note', 'middle'));
+
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML = out.join('');
+  }
+
+  /* ======================== ④ 扫描切除刀口（SolidWorks） ======================== */
+
+  function drawCut(svg, res, opt) {
+    opt = opt || {};
+    var W = 760, H = 352;
+    var c = res.cut;
+    var beta = c.angle / 2 * Math.PI / 180;
+    var out = [DEFS];
+    var panels = [
+      { x: 18, w: 356, round: false, title: '方案 A · 平底梯形', sub: '好建模，牙底是平的' },
+      { x: 386, w: 356, round: true, title: '方案 B · 圆角牙底', sub: '贴基本牙型，牙底是圆弧' }
+    ];
+    var yTop = 78, areaH = 168, areaW = 210;
+
+    for (var k = 0; k < panels.length; k++) {
+      var pn = panels[k];
+      var s = Math.min(areaW / c.wTop, areaH / Math.max(c.depth, 1e-6));
+      var cx = pn.x + pn.w / 2 - 6;
+      var halfTop = c.wTop / 2 * s;
+      var halfBot = c.wBot / 2 * s;
+      var D = c.depth * s;
+      var yRoot = yTop + D;
+      var rp = c.rRoot * s;
+
+      // 母体材料（斜线示意）
+      out.push('<rect x="' + (cx - halfTop - 44).toFixed(1) + '" y="' + (yTop - 13).toFixed(1) +
+        '" width="' + (2 * halfTop + 88).toFixed(1) + '" height="' + (D + 39).toFixed(1) +
+        '" fill="url(#hatch)" opacity=".4" rx="3"/>');
+
+      // 刀口轮廓（被切掉的那块）
+      var p = 'M ' + (cx - halfTop).toFixed(1) + ' ' + yTop.toFixed(1) + ' ';
+      if (!pn.round) {
+        p += 'L ' + (cx - halfBot).toFixed(1) + ' ' + yRoot.toFixed(1) + ' ';
+        p += 'L ' + (cx + halfBot).toFixed(1) + ' ' + yRoot.toFixed(1) + ' ';
+      } else {
+        var yC = yRoot - rp, n = 22, i, th, px, py;
+        p += 'L ' + (cx - rp * Math.cos(beta)).toFixed(1) + ' ' + (yC + rp * Math.sin(beta)).toFixed(1) + ' ';
+        for (i = 1; i <= n; i++) {
+          th = (Math.PI - beta) - (Math.PI - 2 * beta) * i / n;
+          px = cx + rp * Math.cos(th);
+          py = yC + rp * Math.sin(th);
+          p += 'L ' + px.toFixed(1) + ' ' + py.toFixed(1) + ' ';
+        }
+      }
+      p += 'L ' + (cx + halfTop).toFixed(1) + ' ' + yTop.toFixed(1) + ' Z';
+      out.push('<path d="' + p + '" fill="#20405f" stroke="#7cc4ff" stroke-width="2.2" stroke-linejoin="round"/>');
+
+      // 大径线 / 牙底线
+      out.push(line(cx - halfTop - 40, yTop, cx + halfTop + 34, yTop, 'svg-thin-dash'));
+      out.push(line(cx - halfTop - 40, yRoot, cx + halfTop + 34, yRoot, 'svg-thin-dash'));
+
+      // 槽口宽
+      out.push(dimH(cx - halfTop, cx + halfTop, yTop - 22,
+        'w = ' + len(c.wTop, opt), ' marker-start="url(#arr)" marker-end="url(#arr)"'));
+
+      // 槽深（标签压在尺寸线下端，避免右侧越界）
+      var dimX = cx + halfTop + 18;
+      out.push(line(dimX, yTop, dimX, yRoot, 'svg-dim', ' marker-start="url(#arr)" marker-end="url(#arr)"'));
+      out.push(txt(dimX + 6, yRoot + 16, 'h₃ = ' + len(c.depth, opt), 'svg-dimt', 'start'));
+
+      // 槽底宽 / 牙底圆角
+      if (!pn.round) {
+        out.push(line(cx - halfBot, yRoot + 6, cx - halfBot, yRoot + 22, 'svg-leader'));
+        out.push(line(cx + halfBot, yRoot + 6, cx + halfBot, yRoot + 22, 'svg-leader'));
+        out.push(dimH(cx - halfBot, cx + halfBot, yRoot + 20,
+          'b = ' + len(c.wBot, opt), ' marker-start="url(#arr)" marker-end="url(#arr)"'));
+      } else {
+        out.push(txt(cx, yRoot - 26, 'R = ' + len(c.rRoot, opt), 'svg-dimt', 'middle'));
+        out.push(line(cx + 16, yRoot - 22, cx + rp * Math.cos(Math.PI / 3),
+          yC + rp * Math.sin(Math.PI / 3), 'svg-leader'));
+      }
+
+      // 牙型角
+      var ax = cx - halfTop, ay = yTop;
+      out.push(line(ax, ay, ax + 44, ay, 'svg-thin'));
+      out.push(line(ax, ay, ax + 44 * Math.sin(beta), ay + 44 * Math.cos(beta), 'svg-thin'));
+      out.push('<path d="M ' + (ax + 27).toFixed(1) + ' ' + ay.toFixed(1) +
+        ' A 27 27 0 0 1 ' + (ax + 27 * Math.sin(beta)).toFixed(1) + ' ' + (ay + 27 * Math.cos(beta)).toFixed(1) +
+        '" fill="none" stroke="#f0b866" stroke-width="1.2"/>');
+      out.push(txt(ax + 42, ay + 30, c.angle + '°', 'svg-ann', 'start'));
+
+      // 面板标题
+      out.push(txt(cx, yRoot + 36, pn.title, 'svg-lbl', 'middle'));
+      out.push(txt(cx, yRoot + 52, pn.sub, 'svg-note', 'middle'));
+    }
+
+    out.push(txt(18, H - 10,
+      (res.model === 'npt'
+        ? '刀口 = 牙槽：按 0.8P 牙高，顶边落在大径 d 圆上（锥螺纹取基准平面处）· 螺旋线基准直径 = '
+        : '刀口 = 牙槽：顶边落在大径 d 圆上，底边落在牙底 d₃ 圆上 · 螺旋线基准直径 = ') +
+      len(c.helixDia, opt) + ' ' + unitLabel(opt) + ' · 非 1:1', 'svg-note', 'start'));
+
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML = out.join('');
+  }
+
+  /* ============================ 合并导出 ============================ */
+
+  /* 图内文字/线宽。app.js 会把这段注入页面 <head>，导出 SVG 时原样内联，
+     两边共用这一份，改这里就行。 */
+  var SVG_CSS =
+    '.svg-t{fill:#e3edf8;font:12.5px "Segoe UI",system-ui,sans-serif}' +
+    '.svg-dim{stroke:#a9bccf;stroke-width:1}' +
+    '.svg-dimt{fill:#d3e2f2;font:11.5px "Segoe UI",system-ui,sans-serif}' +
+    '.svg-ann{fill:#f6c877;font:12.5px "Segoe UI",system-ui,sans-serif}' +
+    '.svg-lbl{fill:#dcebff;font:12.5px "Segoe UI",system-ui,sans-serif}' +
+    '.svg-note{fill:#aec1d4;font:11px "Segoe UI",system-ui,sans-serif}' +
+    '.svg-thin{stroke:#8ba2b9;stroke-width:1}' +
+    '.svg-thin-dash{stroke:#7d94ac;stroke-width:1;stroke-dasharray:4 4}' +
+    '.svg-center{stroke:#7d94ac;stroke-width:1;stroke-dasharray:12 3 2 3}' +
+    '.svg-leader{stroke:#8ba2b9;stroke-width:1}';
+
+  function combineSVG(list, title) {
+    if (!Array.isArray(list)) {          // 兼容旧写法 (a, b, c, title)
+      var args = Array.prototype.slice.call(arguments);
+      title = args.pop();
+      list = args;
+    }
+    function inner(svg) {
+      var vb = (svg.getAttribute('viewBox') || '0 0 760 348').split(/\s+/).map(Number);
+      return { body: svg.innerHTML, w: vb[2], h: vb[3] };
+    }
+    var parts = list.map(inner);
+
+    // 版式：第 1 张独占一行，2/3 张并排，第 4 张（刀口）独占一行
+    var rows = [[parts[0]]];
+    if (parts.length >= 3) rows.push([parts[1], parts[2]]);
+    else if (parts.length === 2) rows.push([parts[1]]);
+    if (parts.length >= 4) rows.push([parts[3]]);
+
+    var gap = 22, pad = 24;
+    var W = 0;
+    rows.forEach(function (r) {
+      var w = 0, h = 0;
+      r.forEach(function (p) { w += p.w; h = Math.max(h, p.h); });
+      r.maxH = h;
+      W = Math.max(W, w + gap * (r.length - 1));
+    });
+    W += pad * 2;
+    var H = 52;
+    rows.forEach(function (r) { H += r.maxH + gap; });
+    H += 26;
+
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H +
+      '" viewBox="0 0 ' + W + ' ' + H + '">';
+    s += '<style>' + SVG_CSS + '</style>';
+    s += '<rect width="100%" height="100%" fill="#0f141b"/>';
+    s += '<text x="24" y="34" fill="#e8f1ff" font-size="20" font-family="Segoe UI, Microsoft YaHei, sans-serif">' +
+      esc(title) + '</text>';
+    var y = 52;
+    rows.forEach(function (r) {
+      var x = pad;
+      r.forEach(function (p) {
+        s += '<g transform="translate(' + x + ',' + y + ')">' + p.body + '</g>';
+        x += p.w + gap;
+      });
+      y += r.maxH + gap;
+    });
+    s += '<text x="24" y="' + (H - 16) + '" fill="#8fa3ba" font-size="11" font-family="Segoe UI, sans-serif">' +
+      '基本尺寸（零公差）· 非 1:1 · 数据源 ISO 261/68-1 · ASME B1.1 · ISO 228-1 · ISO 7-1 · ASME B1.20.1</text>';
+    s += '</svg>';
+    return s;
+  }
+
+  root.ThreadDraw = {
+    drawProfile: drawProfile,
+    drawSide: drawSide,
+    drawEnd: drawEnd,
+    drawCut: drawCut,
+    combineSVG: combineSVG,
+    SVG_CSS: SVG_CSS,
+    len: len
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+
+/* ==== app.js ==== */
+/* ============================================================================
+ * app.js — 界面装配
+ * 左：规格列表（公制 / 气动常用 / 全部）  右：三张图 + 参数表
+ * ========================================================================== */
+(function () {
+  'use strict';
+
+  var D = window.ThreadData;
+  var C = window.ThreadCore;
+  var Draw = window.ThreadDraw;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* 气动常用 16 个规格（M5/M6、10-32UNF、G1/8~1/2、R1/8~1/2、NPT1/16~1/2） */
+  var GAS_IDS = ['m12', 'm13', 'unf-8', 'g1', 'g2', 'g3', 'g4',
+    'r1', 'r2', 'r3', 'r4', 'n0', 'n1', 'n2', 'n3', 'n4'];
+
+  var state = {
+    tab: 'metric',
+    series: 'all',
+    q: '',
+    unit: 'mm',
+    sel: { t: 'metric', i: 15, p: 1.25 }
+  };
+
+  var DEFS = [];
+
+  /* ------------------------------ 规格表 ------------------------------ */
+
+  function buildDefs() {
+    var i;
+
+    D.METRIC.forEach(function (r, i) {
+      DEFS.push({
+        id: 'm' + i, series: 'metric',
+        label: 'M' + C.trimNum(r[0]),
+        sub: '粗牙 ' + r[1].toFixed(2),
+        gasLabel: 'M' + C.trimNum(r[0]) + '×' + C.trimNum(r[1]),
+        sel: { t: 'metric', i: i, p: r[1] }
+      });
+    });
+
+    [['unc', 2], ['unf', 3], ['unef', 4]].forEach(function (pair) {
+      var key = pair[0], col = pair[1];
+      D.UNIFIED.forEach(function (r, i) {
+        if (!r[col]) return;
+        DEFS.push({
+          id: key + '-' + i, series: key,
+          label: (r[0].charAt(0) === '#' ? r[0] : r[0] + '"') + '-' + r[col],
+          sub: key.toUpperCase(),
+          gasLabel: r[0].replace('#', '') + '-' + r[col] + ' UNF',
+          sel: { t: 'unified', i: i, series: key }
+        });
+      });
+    });
+
+    D.BSP.forEach(function (r, i) {
+      DEFS.push({
+        id: 'g' + i, series: 'bspp',
+        label: 'G ' + r[0], sub: '平行',
+        gasLabel: 'G' + r[0],
+        sel: { t: 'bsp', i: i, r: false }
+      });
+      DEFS.push({
+        id: 'r' + i, series: 'bspt',
+        label: 'R ' + r[0], sub: '锥 1:16',
+        gasLabel: 'R' + r[0],
+        sel: { t: 'bsp', i: i, r: true }
+      });
+    });
+
+    D.NPT.forEach(function (r, i) {
+      DEFS.push({
+        id: 'n' + i, series: 'npt',
+        label: 'NPT ' + r[0], sub: r[1] + ' TPI',
+        gasLabel: 'NPT ' + r[0],
+        sel: { t: 'npt', i: i, f: false }
+      });
+      DEFS.push({
+        id: 'nf' + i, series: 'nptf',
+        label: 'NPTF ' + r[0], sub: '干密封',
+        gasLabel: 'NPTF ' + r[0],
+        sel: { t: 'npt', i: i, f: true }
+      });
+    });
+
+    DEFS.forEach(function (d) {
+      d.gas = GAS_IDS.indexOf(d.id) >= 0;
+      d.spec = buildSpec(d.sel);
+      d.res = C.compute(d.spec);
+    });
+  }
+
+  function buildSpec(sel) {
+    var r, col;
+    if (sel.t === 'metric') {
+      r = D.METRIC[sel.i];
+      return C.metricSpec(r[0], sel.p, r[1]);
+    }
+    if (sel.t === 'unified') {
+      r = D.UNIFIED[sel.i];
+      col = { unc: 2, unf: 3, unef: 4 }[sel.series];
+      return C.unifiedSpec(r[0], r[1], r[col], sel.series.toUpperCase());
+    }
+    if (sel.t === 'bsp') {
+      r = D.BSP[sel.i];
+      return C.bspSpec(r[0], r[1], r[2], r[3], !!sel.r, sel.r ? r[5] : r[4]);
+    }
+    if (sel.t === 'npt') {
+      r = D.NPT[sel.i];
+      return C.nptSpec(r, !!sel.f);
+    }
+    throw new Error('unknown sel');
+  }
+
+  function selKey(sel) {
+    return [sel.t, sel.i, sel.p || 0, sel.series || '', sel.r ? 1 : 0, sel.f ? 1 : 0].join('|');
+  }
+
+  /* ------------------------------ 格式化 ------------------------------ */
+
+  function L(v) {
+    if (v == null || isNaN(v)) return '—';
+    return state.unit === 'in' ? (v / 25.4).toFixed(4) : v.toFixed(3);
+  }
+
+  function U() { return state.unit === 'in' ? 'in' : 'mm'; }
+
+  function tpiText(res) {
+    var t = 25.4 / res.P;
+    return Math.abs(t - Math.round(t)) < 0.06 ? String(Math.round(t)) : t.toFixed(1);
+  }
+
+  /* ------------------------------ 列表 ------------------------------ */
+
+  function visibleDefs() {
+    var base;
+    if (state.tab === 'gas') base = DEFS.filter(function (d) { return d.gas; });
+    else if (state.tab === 'metric') base = DEFS.filter(function (d) { return d.series === 'metric'; });
+    else base = DEFS.filter(function (d) { return state.series === 'all' || d.series === state.series; });
+
+    if (state.q) {
+      var q = state.q.toLowerCase();
+      base = base.filter(function (d) {
+        var hay = (d.label + ' ' + d.sub + ' ' + d.res.designation + ' ' +
+          (d.gasLabel || '') + ' ' + d.res.familyLabel).toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+    }
+    return base;
+  }
+
+  function rowLabel(d) {
+    if (state.tab === 'gas') return d.gasLabel;
+    return d.label;
+  }
+
+  function renderList() {
+    var list = visibleDefs();
+    var key = selKey(state.sel);
+    var html = '<thead><tr><th>规格</th><th>d</th><th>P</th><th>TPI</th><th>d₂</th><th>d₁</th><th>底孔</th></tr></thead><tbody>';
+
+    list.forEach(function (d) {
+      var on = selKey(d.sel) === key ? ' class="is-on"' : '';
+      var r = d.res;
+      html += '<tr data-id="' + d.id + '"' + on + '>' +
+        '<td class="spec">' + rowLabel(d) + '<i>' + d.sub + '</i></td>' +
+        '<td>' + L(r.d) + '</td>' +
+        '<td>' + L(r.P) + '</td>' +
+        '<td>' + tpiText(r) + '</td>' +
+        '<td>' + L(r.d2) + '</td>' +
+        '<td>' + L(r.d1) + '</td>' +
+        '<td>' + L(r.tapDrill) + '</td>' +
+        '</tr>';
+    });
+    html += '</tbody>';
+    $('list').innerHTML = html;
+
+    $('list').querySelectorAll('tbody tr').forEach(function (tr) {
+      tr.addEventListener('click', function () {
+        var id = tr.getAttribute('data-id');
+        var def = DEFS.filter(function (x) { return x.id === id; })[0];
+        if (!def) return;
+        state.sel = JSON.parse(JSON.stringify(def.sel));
+        renderAll();
+      });
+    });
+
+    $('count').textContent = list.length + ' 条';
+  }
+
+  /* ------------------------------ 详情 ------------------------------ */
+
+  function renderDetail() {
+    var spec = buildSpec(state.sel);
+    var res = C.compute(spec);
+    state.res = res;
+
+    $('designation').textContent = res.designation;
+    $('subtitle').textContent = res.familyLabel + ' · ' + res.standard;
+    $('unitTag').textContent = '单位 ' + U();
+
+    renderPitchPicker();
+
+    var chips = [
+      ['大径 d', L(res.d)],
+      ['中径 d₂', L(res.d2)],
+      ['小径 d₁', L(res.d1)],
+      ['底孔', L(res.tapDrill)]
+    ];
+    $('chips').innerHTML = chips.map(function (c) {
+      return '<div class="kpi"><b>' + c[1] + '</b><span>' + c[0] + '</span></div>';
+    }).join('');
+
+    renderParams(res);
+
+    Draw.drawProfile($('svgProfile'), res, { unit: state.unit });
+    Draw.drawSide($('svgSide'), res, { unit: state.unit });
+    Draw.drawEnd($('svgEnd'), res, { unit: state.unit });
+    Draw.drawCut($('svgCut'), res, { unit: state.unit });
+  }
+
+  function renderPitchPicker() {
+    var box = $('pitchPick');
+    if (state.sel.t !== 'metric') { box.hidden = true; return; }
+    box.hidden = false;
+    var r = D.METRIC[state.sel.i];
+    var pitches = [r[1]].concat(r.slice(2));
+    var sel = $('pitch');
+    var html = '';
+    pitches.forEach(function (p) {
+      var label = (Math.abs(p - r[1]) < 1e-9 ? '粗牙 ' : '细牙 ') + p.toFixed(2);
+      html += '<option value="' + p + '"' + (Math.abs(p - state.sel.p) < 1e-9 ? ' selected' : '') + '>' + label + '</option>';
+    });
+    sel.innerHTML = html;
+  }
+
+  function renderParams(res) {
+    var rows = [];
+    function sec(t) { rows.push({ sec: t }); }
+    function row(k, v, note) { rows.push({ k: k, v: v, note: note || '' }); }
+
+    sec('基本尺寸');
+    row('大径 d', L(res.d), '公称直径');
+    row('中径 d₂', L(res.d2), '配合与量规基准');
+    row('小径 d₁', L(res.d1), '内螺纹基本值');
+    row('外螺纹小径 d₃', L(res.d3), res.model === 'npt' ? '按 0.8P 牙高推算' : '牙底，ISO 965 设计值');
+    row('螺距 P', L(res.P), '相邻同侧牙距离');
+    row('牙数', tpiText(res) + ' TPI', '每英寸牙数');
+    row('牙型角 α', res.angle + '°', res.model === 'whitworth' ? '惠氏圆弧牙顶' : '60° 截平');
+    row('理论三角高 H', L(res.H), '未截顶的 V 形高');
+    row('牙高 h', L(res.h1), '径向');
+    row('牙顶宽 b', L(res.crestWidth), res.model === 'whitworth' ? '≈ P/6' : '= P/8');
+
+    sec('加工参考');
+    row('底孔', L(res.tapDrill), res.spec.tapDrill != null ? '标准表值' : '≈ d − P，约 75% 啮合');
+    row('就近钻头', L(res.drillSug), '按 0.1 取整');
+
+    sec('扫描切除刀口（SolidWorks）');
+    row('槽口宽 w', L(res.cut.wTop), '= P − 牙顶宽');
+    row('槽深 h₃', L(res.cut.depth), res.model === 'npt' ? '0.8P 牙高' : '顶边在大径 d，底边在 d₃');
+    row('槽底宽 b′', L(res.cut.wBot), res.model === 'npt' ? 'NPT 平底' : '平底梯形方案');
+    row('牙底圆角 R', res.cut.rRoot ? L(res.cut.rRoot) : '—',
+      res.model === 'npt' ? '平底，不取圆角' : '圆角方案，与两侧牙侧相切');
+    row('螺旋线基准直径', L(res.cut.helixDia), '轮廓深度中线过此圆');
+    row('螺旋线螺距 / 圈数', L(res.P) + ' / 长度÷P', '扫描切除路径');
+
+    if (res.spec.bsp) {
+      sec('管螺纹基准');
+      row('基准长度', L(res.spec.bsp.gauge), 'ISO 228 / ISO 7');
+      row('锥度', res.taper ? '1 : 16' : '平行', res.taper ? 'R 系列，半角 1.79°' : 'G 系列');
+    }
+
+    if (res.npt) {
+      sec('NPT 表值（ASME B1.20.1 / 英寸）');
+      row('基准平面中径 E1', L(res.npt.E1), '距小端 L1');
+      row('有效末端中径 E2', L(res.npt.E2), '距小端 L2');
+      row('手拧合长度 L1', L(res.npt.L1), '');
+      row('有效螺纹长 L2', L(res.npt.L2), '');
+      row('螺纹总长 L4', L(res.npt.L4), '小端 → 大端');
+      row('小端大径', L(res.npt.dSmall), 'D − L4/16');
+      row('锥度', '1 : 16', '半角 1.79°');
+    }
+
+    sec('来源');
+    row('标准', res.standard, '');
+
+    var html = '';
+    rows.forEach(function (r) {
+      if (r.sec) html += '<tr class="sec"><td colspan="3">' + r.sec + '</td></tr>';
+      else html += '<tr><td class="k">' + r.k + '</td><td class="v">' + r.v + '</td><td class="n">' + r.note + '</td></tr>';
+    });
+    $('params').innerHTML = html;
+
+    var notes = res.notes.slice();
+    notes.push('表中全部为基本尺寸（零公差），未含 6g/6H、2A/2B 等公差带。');
+    notes.push('d₁ 是内螺纹小径，d₃ 是外螺纹牙底，两者相差约 0.144P，不要混用。');
+    notes.push('④ 刀口只针对外螺纹（螺栓/螺杆）。做螺母时轮廓是镜像，基准圆换成 d₁，牙顶宽也不同，别直接照抄这张图。');
+    if (res.taper) {
+      notes.push('这是锥螺纹：刀口要沿锥面扫掠（沿轴向每 16 mm 直径变化 1 mm），图中尺寸取基准平面处的直径。');
+    }
+    $('notes').innerHTML = notes.map(function (n) { return '<li>' + n + '</li>'; }).join('');
+  }
+
+  /* ------------------------------ 交互 ------------------------------ */
+
+  function renderAll() {
+    renderList();
+    renderDetail();
+  }
+
+  function bind() {
+    document.querySelectorAll('.tab').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('is-on'); });
+        b.classList.add('is-on');
+        state.tab = b.getAttribute('data-tab');
+        $('series').hidden = state.tab !== 'all';
+        renderList();
+      });
+    });
+
+    $('q').addEventListener('input', function (e) {
+      state.q = e.target.value.trim();
+      renderList();
+    });
+
+    $('series').addEventListener('change', function (e) {
+      state.series = e.target.value;
+      renderList();
+    });
+
+    $('pitch').addEventListener('change', function (e) {
+      state.sel.p = parseFloat(e.target.value);
+      renderAll();
+    });
+
+    document.querySelectorAll('.seg-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.seg-btn').forEach(function (x) { x.classList.remove('is-on'); });
+        b.classList.add('is-on');
+        state.unit = b.getAttribute('data-unit');
+        renderAll();
+      });
+    });
+
+    $('btnPrint').addEventListener('click', function () { window.print(); });
+
+    $('btnSvg').addEventListener('click', function () {
+      var svg = Draw.combineSVG(
+        [$('svgProfile'), $('svgSide'), $('svgEnd'), $('svgCut')],
+        state.res.designation
+      );
+      var name = 'thread-' + state.res.designation.replace(/[^\w.-]+/g, '_') + '.svg';
+      var blob = new Blob([svg], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 600);
+    });
+  }
+
+  function fillSeries() {
+    var opts = [
+      ['all', '全部系列'],
+      ['metric', '公制 M'],
+      ['unc', 'UNC'],
+      ['unf', 'UNF'],
+      ['unef', 'UNEF'],
+      ['bspp', '管螺纹 G'],
+      ['bspt', '管螺纹 R'],
+      ['npt', 'NPT'],
+      ['nptf', 'NPTF']
+    ];
+    $('series').innerHTML = opts.map(function (o) {
+      return '<option value="' + o[0] + '">' + o[1] + '</option>';
+    }).join('');
+  }
+
+  /* 图内文字/尺寸线的样式只有一份（draw.js 里的 SVG_CSS），页面和导出共用 */
+  function injectSvgCss() {
+    if (document.querySelector('style[data-svg-css]')) return;
+    var st = document.createElement('style');
+    st.setAttribute('data-svg-css', '1');
+    st.textContent = Draw.SVG_CSS;
+    document.head.appendChild(st);
+  }
+
+  function init() {
+    buildDefs();
+    fillSeries();
+    injectSvgCss();
+    bind();
+    renderAll();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>
