@@ -3,7 +3,7 @@
 [![release](https://img.shields.io/github/v/release/WenjayWu/thread-params)](https://github.com/WenjayWu/thread-params/releases/latest)
 [![license](https://img.shields.io/github/license/WenjayWu/thread-params)](LICENSE)
 
-一个离线、单文件的螺纹尺寸查询工具：选规格 → 看三张图 → 抄参数。不联网、不装环境、不生成模型。
+一个离线、单文件的螺纹尺寸查询工具：选规格 → 看四张图 → 抄参数。不联网、不装环境、不生成模型。
 
 ![主界面](docs/screenshots/main.png)
 
@@ -59,7 +59,7 @@
   - ④ **端视** —— d / d₂ / d₁ 三径同心圆。
   - 右侧参数表按「基本尺寸 / 加工参考 / 扫描切除刀口 / 管螺纹基准 / NPT 表值 / 来源」分组。
 - **顶部**：mm / inch 全局切换；打印 / PDF（A4，只打当前规格）。
-- **导出 SVG**：三张图合并成一个矢量文件，贴 Word / PPT 不失真。
+- **导出 SVG**：四张图合并成一个矢量文件，贴 Word / PPT 不失真。
 
 ---
 
@@ -92,7 +92,7 @@ thread-params/
 ├── index.html           ← 源模板（引用外部 css/js）
 ├── styles.css
 ├── data.js              ← 标准数据表（只存独立参数）
-├── core.js              ← 牙型公式、三张图的轮廓采样
+├── core.js              ← 牙型公式、四张图的轮廓采样
 ├── draw.js              ← 三张 SVG 工程图
 ├── app.js               ← 界面装配
 ├── build.mjs            ← 把上面五个文件内联成 thread-params.html
@@ -104,6 +104,7 @@ thread-params/
 │   ├── preload.js       ← 渲染进程桥接（contextIsolation）
 │   ├── window-state.js  ← 窗口位置持久化
 │   ├── stage.mjs        ← 把构建产物复制进 renderer/ 供打包
+│   ├── smoke.js         ← 应用级冒烟（拉起真实窗口自检）
 │   ├── test/            ← 窗口状态单元测试
 │   └── package.json     ← 版本号唯一来源 + electron-builder 配置
 ├── .github/workflows/release.yml  ← 推 tag 自动：测试 → 构建 → 打包 → 发 Release
