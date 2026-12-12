@@ -5,6 +5,10 @@
 
 一个离线、单文件的螺纹尺寸查询工具：选规格 → 看三张图 → 抄参数。不联网、不装环境、不生成模型。
 
+![主界面](docs/screenshots/main.png)
+
+<sub>左侧选规格，右侧四张工程图；顶部可切换 mm / inch、打印或导出 SVG。</sub>
+
 ## 下载
 
 到 [Releases](https://github.com/WenjayWu/thread-params/releases/latest) 取最新版，三种形态任选：
@@ -16,6 +20,10 @@
 | `thread-params-<版本>.html` | 只想查个数，或用 Mac / Linux | 任何浏览器双击打开，无外部依赖 |
 
 > 两个 exe 没有代码签名，首次运行 SmartScreen 会提示「未知发布者」：点「更多信息 → 仍要运行」即可。介意的话直接用 HTML 版。
+
+装好之后是桌面置顶小窗，窗口收窄会自动切成紧凑栏：
+
+![置顶小窗](docs/screenshots/compact.png)
 
 ---
 
@@ -99,9 +107,9 @@ thread-params/
 │   ├── test/            ← 窗口状态单元测试
 │   └── package.json     ← 版本号唯一来源 + electron-builder 配置
 ├── .github/workflows/release.yml  ← 推 tag 自动：测试 → 构建 → 打包 → 发 Release
+├── docs/screenshots/    ← README 用的界面截图
 ├── LICENSE              ← MIT
-├── README.md
-└── HANDOFF.md           ← 交接文档
+└── README.md
 ```
 
 **改了源文件之后**（需要 Node，本机 v24）：
