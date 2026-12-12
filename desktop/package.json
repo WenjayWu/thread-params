@@ -8,6 +8,7 @@
   "scripts": {
     "start": "\"%LOCALAPPDATA%\\ThreadParamsApp\\electron\\electron.exe\" .",
     "test": "node test/window-state.test.js",
+    "smoke": "node smoke.js",
     "icon": "python make-icon.py"
   },
   "devDependencies": {

@@ -6,17 +6,70 @@
 
 const { app, BrowserWindow, ipcMain, screen, dialog } = require('electron');
 const path = require('node:path');
+const os = require('node:os');
 const fs = require('node:fs/promises');
 const stateStore = require('./window-state');
 
 const APP_TITLE = '螺纹参数表';
 const PAGE = path.join(__dirname, '..', 'thread-params.html');
 const ICON = path.join(__dirname, 'assets', 'icon.ico');
+const IS_SMOKE = process.argv.includes('--smoke');
+
+/* 冒烟用独立 userData，避免与正在运行的实例争抢缓存，也不污染窗口状态 */
+if (IS_SMOKE) {
+  app.setPath('userData', path.join(os.tmpdir(), 'thread-params-smoke'));
+}
 
 let win = null;
 
 function stateFile() {
   return path.join(app.getPath('userData'), 'window-state.json');
+}
+
+/* 冒烟：断言窗口与页面的外部行为，输出 JSON 后退出；不写窗口状态 */
+async function runSmoke(w) {
+  const out = process.env.TP_SMOKE_OUT;
+  const results = [];
+  const check = (name, pass, detail) => results.push({ name, pass: !!pass, detail: detail || '' });
+
+  try {
+    check('title', w.getTitle() === APP_TITLE, w.getTitle());
+    check('always-on-top-on-start', w.isAlwaysOnTop());
+
+    const bounds = w.getBounds();
+    check('bounds-within-work-area', bounds.width >= 520 && bounds.height >= 600,
+      JSON.stringify(bounds));
+
+    const readLayout = () => w.webContents.executeJavaScript(
+      'JSON.stringify({' +
+      'compact: getComputedStyle(document.getElementById("compactBar")).display,' +
+      'browser: getComputedStyle(document.querySelector(".browser")).display' +
+      '})'
+    ).then(JSON.parse);
+
+    const narrow = await readLayout();
+    check('compact-visible-narrow', narrow.compact !== 'none' && narrow.browser === 'none',
+      JSON.stringify(narrow));
+
+    w.setBounds({ x: bounds.x, y: bounds.y, width: 1200, height: bounds.height });
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    const wide = await readLayout();
+    check('compact-hidden-wide', wide.compact === 'none' && wide.browser !== 'none',
+      JSON.stringify(wide));
+
+    w.setAlwaysOnTop(false, 'floating');
+    check('pin-toggle-off', w.isAlwaysOnTop() === false);
+    w.setAlwaysOnTop(true, 'floating');
+    check('pin-toggle-on', w.isAlwaysOnTop() === true);
+
+    w.setBounds(bounds);
+  } catch (err) {
+    check('smoke-error', false, String((err && err.message) || err));
+  }
+
+  const report = { ok: results.every((r) => r.pass), results };
+  if (out) await fs.writeFile(out, JSON.stringify(report, null, 2), 'utf8');
+  app.quit();
 }
 
 function createWindow() {
@@ -49,6 +102,12 @@ function createWindow() {
   w.once('ready-to-show', () => w.show());
   w.loadFile(PAGE);
 
+  if (IS_SMOKE) {
+    w.webContents.once('did-finish-load', () => {
+      setTimeout(() => { runSmoke(w); }, 200);
+    });
+  }
+
   w.webContents.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return;
     const key = (input.key || '').toLowerCase();
@@ -59,14 +118,14 @@ function createWindow() {
   });
 
   w.on('close', () => {
-    if (w.isDestroyed()) return;
+    if (IS_SMOKE || w.isDestroyed()) return;
     stateStore.save(stateFile(), w.getNormalBounds());
   });
 
   return w;
 }
 
-if (!app.requestSingleInstanceLock()) {
+if (!IS_SMOKE && !app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => {
