@@ -1,8 +1,21 @@
 # 螺纹参数表 · Thread Reference
 
+[![release](https://img.shields.io/github/v/release/WenjayWu/thread-params)](https://github.com/WenjayWu/thread-params/releases/latest)
+[![license](https://img.shields.io/github/license/WenjayWu/thread-params)](LICENSE)
+
 一个离线、单文件的螺纹尺寸查询工具：选规格 → 看三张图 → 抄参数。不联网、不装环境、不生成模型。
 
-**打开方式**：双击桌面或开始菜单里的「螺纹参数表」快捷方式（常驻置顶小窗）；也可以直接双击本目录下的 `thread-params.html`（Chrome / Edge 均可）。
+## 下载
+
+到 [Releases](https://github.com/WenjayWu/thread-params/releases/latest) 取最新版，三种形态任选：
+
+| 文件 | 适用场景 | 用起来是什么样 |
+|---|---|---|
+| `thread-params-<版本>-setup-x64.exe` | 想在 SolidWorks 旁边常驻 | 装到用户目录（不弹管理员），开始菜单 + 桌面快捷方式，启动即置顶小窗 |
+| `thread-params-<版本>-portable-x64.exe` | 不想安装、U 盘带走 | 双击直接运行，不写注册表 |
+| `thread-params-<版本>.html` | 只想查个数，或用 Mac / Linux | 任何浏览器双击打开，无外部依赖 |
+
+> 两个 exe 没有代码签名，首次运行 SmartScreen 会提示「未知发布者」：点「更多信息 → 仍要运行」即可。介意的话直接用 HTML 版。
 
 ---
 
@@ -67,7 +80,7 @@
 
 ```
 thread-params/
-├── thread-params.html   ← 交付物：单文件，双击即用（已内联 CSS/JS）
+├── thread-params.html   ← 网页版交付物：单文件，双击即用（build.mjs 生成，勿手改）
 ├── index.html           ← 源模板（引用外部 css/js）
 ├── styles.css
 ├── data.js              ← 标准数据表（只存独立参数）
@@ -78,6 +91,15 @@ thread-params/
 ├── tests/
 │   ├── verify.js        ← 212 项数值校验（对标准表 + 刀口几何自洽）
 │   └── svg-smoke.js     ← 89 项出图冒烟测试（无浏览器，含坐标/文字越界检查）
+├── desktop/             ← Electron 外壳：置顶小窗、记住位置、导出 PDF
+│   ├── main.js          ← 主进程（窗口、单实例、打印）
+│   ├── preload.js       ← 渲染进程桥接（contextIsolation）
+│   ├── window-state.js  ← 窗口位置持久化
+│   ├── stage.mjs        ← 把构建产物复制进 renderer/ 供打包
+│   ├── test/            ← 窗口状态单元测试
+│   └── package.json     ← 版本号唯一来源 + electron-builder 配置
+├── .github/workflows/release.yml  ← 推 tag 自动：测试 → 构建 → 打包 → 发 Release
+├── LICENSE              ← MIT
 ├── README.md
 └── HANDOFF.md           ← 交接文档
 ```
@@ -102,3 +124,30 @@ node tests/svg-smoke.js # 出图校验，应全过
 - 不含螺纹长度、头型（内六角/外六角/盘头）、退刀槽、公差带。
 - 不含梯形 Tr、锯齿、惠氏 BSW/BSF、ACME。
 - 浏览器打印的 PDF 排版取决于浏览器的打印设置（建议 A4、默认边距、关闭页眉页脚）。
+
+---
+
+## 六、发版
+
+版本号只有一个来源：`desktop/package.json` 的 `version`。
+
+1. 改 `version`（例如 `1.1.0`），`node build.mjs` 后连同产物一起提交。
+2. 打 tag 并推送：
+
+   ```powershell
+   git tag v1.1.0
+   git push origin main --tags
+   ```
+
+3. GitHub Actions 自动执行：版本与 tag 一致性校验 → 构建 → 212 项数值校验 → 89 项出图冒烟 → 产物防漂移校验 → 打包 exe → 发布 Release（安装版 + 绿色版 + HTML）。
+
+tag 必须是 `v` + `version`（`v1.1.0` 对应 `1.1.0`），不一致时 CI 直接失败，不会把错版的包装出去。
+
+### 本地出包（不上传）
+
+```powershell
+node build.mjs
+cd desktop
+npm ci
+npm run dist        # 产物在 desktop/dist/
+```
