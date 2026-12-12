@@ -348,11 +348,16 @@
     }
     var parts = list.map(inner);
 
-    // 版式：第 1 张独占一行，2/3 张并排，第 4 张（刀口）独占一行
+    // 版式与页面一致：① 剖面独占一行，② 刀口独占一行（宽图），③④ 并排
     var rows = [[parts[0]]];
-    if (parts.length >= 3) rows.push([parts[1], parts[2]]);
-    else if (parts.length === 2) rows.push([parts[1]]);
-    if (parts.length >= 4) rows.push([parts[3]]);
+    if (parts.length >= 4) {
+      rows.push([parts[1]]);
+      rows.push([parts[2], parts[3]]);
+    } else if (parts.length === 3) {
+      rows.push([parts[1], parts[2]]);
+    } else if (parts.length === 2) {
+      rows.push([parts[1]]);
+    }
 
     var gap = 22, pad = 24;
     var W = 0;

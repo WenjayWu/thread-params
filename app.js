@@ -294,7 +294,7 @@
     var notes = res.notes.slice();
     notes.push('表中全部为基本尺寸（零公差），未含 6g/6H、2A/2B 等公差带。');
     notes.push('d₁ 是内螺纹小径，d₃ 是外螺纹牙底，两者相差约 0.144P，不要混用。');
-    notes.push('④ 刀口只针对外螺纹（螺栓/螺杆）。做螺母时轮廓是镜像，基准圆换成 d₁，牙顶宽也不同，别直接照抄这张图。');
+    notes.push('② 刀口只针对外螺纹（螺栓/螺杆）。做螺母时轮廓是镜像，基准圆换成 d₁，牙顶宽也不同，别直接照抄这张图。');
     if (res.taper) {
       notes.push('这是锥螺纹：刀口要沿锥面扫掠（沿轴向每 16 mm 直径变化 1 mm），图中尺寸取基准平面处的直径。');
     }
@@ -347,7 +347,7 @@
 
     $('btnSvg').addEventListener('click', function () {
       var svg = Draw.combineSVG(
-        [$('svgProfile'), $('svgSide'), $('svgEnd'), $('svgCut')],
+        [$('svgProfile'), $('svgCut'), $('svgSide'), $('svgEnd')],
         state.res.designation
       );
       var name = 'thread-' + state.res.designation.replace(/[^\w.-]+/g, '_') + '.svg';

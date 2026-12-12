@@ -442,17 +442,9 @@ table.params tr.sec td {
         <figcaption>① 牙型剖面 <em>径向局部 · 非 1:1</em></figcaption>
         <svg id="svgProfile" role="img" aria-label="螺纹牙型剖面图"></svg>
       </figure>
-      <figure class="card">
-        <figcaption>② 外螺纹侧视</figcaption>
-        <svg id="svgSide" role="img" aria-label="外螺纹侧视图"></svg>
-      </figure>
-      <figure class="card">
-        <figcaption>③ 端视</figcaption>
-        <svg id="svgEnd" role="img" aria-label="螺纹端视图"></svg>
-      </figure>
 
       <figure class="card wide">
-        <figcaption>④ 扫描切除刀口 <em>SolidWorks 建模用 · 非 1:1</em></figcaption>
+        <figcaption>② 扫描切除刀口 <em>SolidWorks 建模用 · 非 1:1</em></figcaption>
         <svg id="svgCut" role="img" aria-label="扫描切除刀口轮廓图"></svg>
         <ol class="cut-steps">
           <li><b>螺旋线</b>：直径取「螺旋线基准直径」（= d − 槽深 = (d + d₃)/2），螺距 = P，圈数 = 螺纹长度 ÷ P。这样刀口顶边正好落在大径圆上、底边落在 d₃ 圆上。</li>
@@ -460,6 +452,16 @@ table.params tr.sec td {
           <li><b>扫描切除</b>：轮廓 + 螺旋线为路径，方向沿轴线。</li>
           <li><b>收尾</b>：端部倒角 45° × P（按图纸），否则首末牙是尖的。</li>
         </ol>
+      </figure>
+
+      <figure class="card">
+        <figcaption>③ 外螺纹侧视</figcaption>
+        <svg id="svgSide" role="img" aria-label="外螺纹侧视图"></svg>
+      </figure>
+
+      <figure class="card">
+        <figcaption>④ 端视</figcaption>
+        <svg id="svgEnd" role="img" aria-label="螺纹端视图"></svg>
       </figure>
     </div>
 
@@ -1279,11 +1281,16 @@ table.params tr.sec td {
     }
     var parts = list.map(inner);
 
-    // 版式：第 1 张独占一行，2/3 张并排，第 4 张（刀口）独占一行
+    // 版式与页面一致：① 剖面独占一行，② 刀口独占一行（宽图），③④ 并排
     var rows = [[parts[0]]];
-    if (parts.length >= 3) rows.push([parts[1], parts[2]]);
-    else if (parts.length === 2) rows.push([parts[1]]);
-    if (parts.length >= 4) rows.push([parts[3]]);
+    if (parts.length >= 4) {
+      rows.push([parts[1]]);
+      rows.push([parts[2], parts[3]]);
+    } else if (parts.length === 3) {
+      rows.push([parts[1], parts[2]]);
+    } else if (parts.length === 2) {
+      rows.push([parts[1]]);
+    }
 
     var gap = 22, pad = 24;
     var W = 0;
@@ -1628,7 +1635,7 @@ table.params tr.sec td {
     var notes = res.notes.slice();
     notes.push('表中全部为基本尺寸（零公差），未含 6g/6H、2A/2B 等公差带。');
     notes.push('d₁ 是内螺纹小径，d₃ 是外螺纹牙底，两者相差约 0.144P，不要混用。');
-    notes.push('④ 刀口只针对外螺纹（螺栓/螺杆）。做螺母时轮廓是镜像，基准圆换成 d₁，牙顶宽也不同，别直接照抄这张图。');
+    notes.push('② 刀口只针对外螺纹（螺栓/螺杆）。做螺母时轮廓是镜像，基准圆换成 d₁，牙顶宽也不同，别直接照抄这张图。');
     if (res.taper) {
       notes.push('这是锥螺纹：刀口要沿锥面扫掠（沿轴向每 16 mm 直径变化 1 mm），图中尺寸取基准平面处的直径。');
     }
@@ -1681,7 +1688,7 @@ table.params tr.sec td {
 
     $('btnSvg').addEventListener('click', function () {
       var svg = Draw.combineSVG(
-        [$('svgProfile'), $('svgSide'), $('svgEnd'), $('svgCut')],
+        [$('svgProfile'), $('svgCut'), $('svgSide'), $('svgEnd')],
         state.res.designation
       );
       var name = 'thread-' + state.res.designation.replace(/[^\w.-]+/g, '_') + '.svg';
