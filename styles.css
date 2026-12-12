@@ -42,7 +42,7 @@ html, body {
   backdrop-filter: blur(8px);
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 40;
 }
 
 .brand { display: flex; align-items: center; gap: 11px; }
@@ -367,4 +367,186 @@ table.params tr.sec td {
   .figs { display: block; }
   .card { break-inside: avoid; page-break-inside: avoid; margin-bottom: 8px; }
   svg { max-height: 78mm; }
+}
+
+/* ---------------- 桌面外壳：图钉 ---------------- */
+.pin {
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.pin[hidden] { display: none; }
+.pin svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .8;
+}
+.pin:hover { color: #dbe9f8; }
+.pin[aria-pressed="true"] {
+  color: #eaf4ff;
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.pin[aria-pressed="true"] svg { opacity: 1; }
+
+/* ---------------- 桌面外壳：窄窗紧凑栏 ---------------- */
+.compact-bar { display: none; }
+
+@media (max-width: 899px) {
+  .browser { display: none; }
+
+  .compact-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 7px;
+    background: rgba(11, 16, 23, .95);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(6px);
+  }
+
+  .ctabs {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .ctab {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ctab:hover { color: #cfe1f4; background: #18222e; }
+  .ctab.is-on { background: var(--accent-dim); color: #eaf4ff; }
+
+  #cq {
+    flex: 1 1 130px;
+    min-width: 0;
+    background: var(--panel2);
+    border: 1px solid var(--line2);
+    border-radius: 7px;
+    color: var(--text);
+    padding: 6px 9px;
+    font: inherit;
+    font-size: 12px;
+    outline: none;
+  }
+  #cq:focus { border-color: var(--accent); }
+
+  #cspec {
+    flex: 1 1 170px;
+    min-width: 0;
+    background: var(--panel2);
+    border: 1px solid var(--line2);
+    border-radius: 7px;
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    padding: 6px;
+    outline: none;
+  }
+  #cspec option, #cspec optgroup { background: #1a2330; }
+}
+
+@media print {
+  .compact-bar, .pin { display: none !important; }
+}
+
+/* ---------------- 导出菜单 ---------------- */
+.export { position: relative; }
+.export-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 168px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  z-index: 60;
+}
+.export-menu[hidden] { display: none; }
+.export-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.export-menu button:hover { background: #18222e; color: #eaf4ff; }
+
+/* ---------------- 字号第二轮上调（2026-12-13） ---------------- */
+.brand h1 { font-size: 16.5px; }
+.brand p { font-size: 12.5px; }
+
+.tab,
+.ctab,
+.seg-btn,
+#q,
+#cq,
+#series,
+#cspec,
+.btn { font-size: 13.5px; }
+.btn.tiny { font-size: 12.5px; }
+
+table.list thead th { font-size: 12px; }
+table.list td { font-size: 14px; }
+table.list td.spec i { font-size: 12.5px; }
+.list-foot { font-size: 12px; }
+
+.designation { font-size: 34px; }
+.subtitle { font-size: 13.5px; }
+.pitch-pick { font-size: 13px; }
+.kpi b { font-size: 16.5px; }
+.kpi span { font-size: 11.5px; }
+
+figcaption { font-size: 15px; }
+figcaption em { font-size: 13.5px; }
+
+table.params td { font-size: 15px; }
+table.params td.n { font-size: 13.5px; }
+.card-head h3 { font-size: 15px; }
+.unit-tag { font-size: 12.5px; }
+.notes { font-size: 14px; }
+.cut-steps { font-size: 14px; }
+
+/* 顶栏允许换行，窄窗下隐藏副标题，避免横向溢出 */
+.topbar { flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .topbar { gap: 10px; padding: 10px 14px; }
+  .brand p { display: none; }
+  .top-actions { gap: 8px; }
+  .app { padding: 12px 14px 40px; }
 }

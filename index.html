@@ -21,7 +21,20 @@
       <button class="seg-btn is-on" data-unit="mm">mm</button>
       <button class="seg-btn" data-unit="in">inch</button>
     </div>
-    <button class="btn ghost" id="btnPrint">打印 / PDF</button>
+    <button class="btn ghost" id="btnPrint">打印</button>
+    <div class="export" id="exportWrap">
+      <button class="btn ghost" id="btnExport" type="button" aria-haspopup="true" aria-expanded="false">导出 ▾</button>
+      <div class="export-menu" id="exportMenu" hidden role="menu" aria-label="导出格式">
+        <button type="button" role="menuitem" data-fmt="pdf">PDF · A4 矢量</button>
+        <button type="button" role="menuitem" data-fmt="svg">SVG · 矢量</button>
+        <button type="button" role="menuitem" data-fmt="png">PNG · 位图</button>
+        <button type="button" role="menuitem" data-fmt="jpg">JPG · 位图</button>
+        <button type="button" role="menuitem" data-fmt="tif">TIF · 300 dpi</button>
+      </div>
+    </div>
+    <button class="btn ghost pin" id="btnPin" type="button" hidden aria-pressed="false" title="始终置顶">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+    </button>
   </div>
 </header>
 
@@ -50,6 +63,16 @@
   </aside>
 
   <section class="detail">
+
+    <div class="compact-bar" id="compactBar">
+      <div class="ctabs" role="group" aria-label="规格范围">
+        <button class="ctab is-on" type="button" data-tab="metric">公制 M</button>
+        <button class="ctab" type="button" data-tab="gas">气动常用</button>
+        <button class="ctab" type="button" data-tab="all">全部</button>
+      </div>
+      <input id="cq" type="search" placeholder="搜索：M8 / G1/4 / NPT / 10-32" aria-label="搜索规格">
+      <select id="cspec" aria-label="选择规格"></select>
+    </div>
 
     <div class="card detail-head">
       <div>
@@ -98,7 +121,6 @@
         <h3>参数表</h3>
         <div class="head-actions">
           <span class="unit-tag" id="unitTag"></span>
-          <button class="btn tiny" id="btnSvg">导出 SVG</button>
         </div>
       </div>
       <table class="params" id="params"></table>

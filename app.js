@@ -186,6 +186,64 @@
     });
 
     $('count').textContent = list.length + ' 条';
+    fillCompact();
+  }
+
+  /* ------------------------------ 紧凑栏（窄窗） ------------------------------ */
+
+  var SERIES_LABEL = {
+    metric: '公制 M', unc: 'UNC', unf: 'UNF', unef: 'UNEF',
+    bspp: '管螺纹 G', bspt: '管螺纹 R', npt: 'NPT', nptf: 'NPTF'
+  };
+
+  function fillCompact() {
+    var sel = $('cspec');
+    if (!sel) return;
+    var list = visibleDefs();
+    var key = selKey(state.sel);
+    var html = '';
+    var group = null;
+
+    list.forEach(function (d) {
+      if (state.tab === 'all' && d.series !== group) {
+        if (group) html += '</optgroup>';
+        group = d.series;
+        html += '<optgroup label="' + (SERIES_LABEL[group] || group) + '">';
+      }
+      var on = selKey(d.sel) === key ? ' selected' : '';
+      html += '<option value="' + d.id + '"' + on + '>' +
+        rowLabel(d) + ' · ' + d.sub + '</option>';
+    });
+    if (group) html += '</optgroup>';
+    sel.innerHTML = html;
+  }
+
+  function syncTabs() {
+    document.querySelectorAll('.tab, .ctab').forEach(function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-tab') === state.tab);
+    });
+    var series = $('series');
+    if (series) series.hidden = state.tab !== 'all';
+  }
+
+  function initPin() {
+    var btn = $('btnPin');
+    var api = window.desktop;
+    if (!btn || !api || typeof api.isPinned !== 'function') return;
+
+    function paint(on) {
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.title = on ? '已置顶：点击取消置顶' : '未置顶：点击置顶';
+    }
+
+    btn.hidden = false;
+    api.isPinned().then(paint).catch(function () {});
+    btn.addEventListener('click', function () {
+      api.isPinned()
+        .then(function (on) { return api.setPinned(!on); })
+        .then(paint)
+        .catch(function () {});
+    });
   }
 
   /* ------------------------------ 详情 ------------------------------ */
@@ -309,24 +367,34 @@
   }
 
   function bind() {
-    document.querySelectorAll('.tab').forEach(function (b) {
+    document.querySelectorAll('.tab, .ctab').forEach(function (b) {
       b.addEventListener('click', function () {
-        document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('is-on'); });
-        b.classList.add('is-on');
         state.tab = b.getAttribute('data-tab');
-        $('series').hidden = state.tab !== 'all';
+        syncTabs();
         renderList();
       });
     });
 
-    $('q').addEventListener('input', function (e) {
-      state.q = e.target.value.trim();
+    function applySearch(value) {
+      state.q = value.trim();
+      if ($('q').value !== value) $('q').value = value;
+      if ($('cq').value !== value) $('cq').value = value;
       renderList();
-    });
+    }
+
+    $('q').addEventListener('input', function (e) { applySearch(e.target.value); });
+    $('cq').addEventListener('input', function (e) { applySearch(e.target.value); });
 
     $('series').addEventListener('change', function (e) {
       state.series = e.target.value;
       renderList();
+    });
+
+    $('cspec').addEventListener('change', function (e) {
+      var def = DEFS.filter(function (x) { return x.id === e.target.value; })[0];
+      if (!def) return;
+      state.sel = JSON.parse(JSON.stringify(def.sel));
+      renderAll();
     });
 
     $('pitch').addEventListener('change', function (e) {
@@ -345,20 +413,7 @@
 
     $('btnPrint').addEventListener('click', function () { window.print(); });
 
-    $('btnSvg').addEventListener('click', function () {
-      var svg = Draw.combineSVG(
-        [$('svgProfile'), $('svgCut'), $('svgSide'), $('svgEnd')],
-        state.res.designation
-      );
-      var name = 'thread-' + state.res.designation.replace(/[^\w.-]+/g, '_') + '.svg';
-      var blob = new Blob([svg], { type: 'image/svg+xml' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = name;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 600);
-    });
+    setupExport();
   }
 
   function fillSeries() {
@@ -387,11 +442,196 @@
     document.head.appendChild(st);
   }
 
+  /* ------------------------------ 导出 ------------------------------ */
+
+  function exportName(ext) {
+    var d = (state.res && state.res.designation) || 'thread';
+    return 'thread-' + d.replace(/[^\w.-]+/g, '_') + '.' + ext;
+  }
+
+  function downloadBlob(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  }
+
+  function combinedSVGText() {
+    return Draw.combineSVG(
+      [$('svgProfile'), $('svgCut'), $('svgSide'), $('svgEnd')],
+      state.res.designation
+    );
+  }
+
+  function rasterizeCombined(cb) {
+    var svg = combinedSVGText();
+    var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function () {
+      var targetW = 2400;
+      var scale = Math.max(1, targetW / img.width);
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0f141b';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      cb(canvas);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  /* 基线 TIFF（未压缩 RGB，300 dpi），不依赖第三方库 */
+  function encodeTiff(canvas) {
+    var w = canvas.width;
+    var h = canvas.height;
+    var px = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+
+    var entries = 13;
+    var ifdOffset = 8;
+    var auxBits = ifdOffset + 2 + entries * 12 + 4;
+    var auxX = auxBits + 6;
+    var auxY = auxX + 8;
+    var dataOffset = auxY + 8;
+    var dataSize = w * h * 3;
+
+    var buffer = new ArrayBuffer(dataOffset + dataSize);
+    var view = new DataView(buffer);
+    var bytes = new Uint8Array(buffer);
+
+    view.setUint16(0, 0x4949, true);
+    view.setUint16(2, 42, true);
+    view.setUint32(4, ifdOffset, true);
+
+    var p = ifdOffset;
+    view.setUint16(p, entries, true);
+    p += 2;
+
+    function short(tag, value) {
+      view.setUint16(p, tag, true);
+      view.setUint16(p + 2, 3, true);
+      view.setUint32(p + 4, 1, true);
+      view.setUint16(p + 8, value, true);
+      view.setUint16(p + 10, 0, true);
+      p += 12;
+    }
+    function long(tag, value) {
+      view.setUint16(p, tag, true);
+      view.setUint16(p + 2, 4, true);
+      view.setUint32(p + 4, 1, true);
+      view.setUint32(p + 8, value, true);
+      p += 12;
+    }
+    function offsetEntry(tag, type, count, offset) {
+      view.setUint16(p, tag, true);
+      view.setUint16(p + 2, type, true);
+      view.setUint32(p + 4, count, true);
+      view.setUint32(p + 8, offset, true);
+      p += 12;
+    }
+
+    long(256, w);
+    long(257, h);
+    offsetEntry(258, 3, 3, auxBits);
+    short(259, 1);
+    short(262, 2);
+    long(273, dataOffset);
+    short(277, 3);
+    long(278, h);
+    long(279, dataSize);
+    offsetEntry(282, 5, 1, auxX);
+    offsetEntry(283, 5, 1, auxY);
+    short(284, 1);
+    short(296, 2);
+    view.setUint32(p, 0, true);
+
+    view.setUint16(auxBits, 8, true);
+    view.setUint16(auxBits + 2, 8, true);
+    view.setUint16(auxBits + 4, 8, true);
+    view.setUint32(auxX, 300, true);
+    view.setUint32(auxX + 4, 1, true);
+    view.setUint32(auxY, 300, true);
+    view.setUint32(auxY + 4, 1, true);
+
+    var o = dataOffset;
+    for (var i = 0; i < w * h; i++) {
+      var s = i * 4;
+      bytes[o++] = px[s];
+      bytes[o++] = px[s + 1];
+      bytes[o++] = px[s + 2];
+    }
+
+    return new Blob([buffer], { type: 'image/tiff' });
+  }
+
+  function exportPdf() {
+    var name = exportName('pdf');
+    if (window.desktop && typeof window.desktop.exportPdf === 'function') {
+      window.desktop.exportPdf(name).catch(function () {});
+    } else {
+      window.print();
+    }
+  }
+
+  function handleExport(fmt) {
+    if (fmt === 'pdf') { exportPdf(); return; }
+
+    if (fmt === 'svg') {
+      downloadBlob(new Blob([combinedSVGText()], { type: 'image/svg+xml;charset=utf-8' }), exportName('svg'));
+      return;
+    }
+
+    rasterizeCombined(function (canvas) {
+      if (fmt === 'png') {
+        canvas.toBlob(function (b) { if (b) downloadBlob(b, exportName('png')); }, 'image/png');
+      } else if (fmt === 'jpg') {
+        canvas.toBlob(function (b) { if (b) downloadBlob(b, exportName('jpg')); }, 'image/jpeg', 0.95);
+      } else if (fmt === 'tif') {
+        downloadBlob(encodeTiff(canvas), exportName('tif'));
+      }
+    });
+  }
+
+  function setupExport() {
+    var btn = $('btnExport');
+    var menu = $('exportMenu');
+    if (!btn || !menu) return;
+
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      menu.hidden = !menu.hidden;
+      btn.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true');
+    });
+
+    menu.addEventListener('click', function (e) {
+      var item = e.target.closest('button[data-fmt]');
+      if (!item) return;
+      close();
+      handleExport(item.getAttribute('data-fmt'));
+    });
+
+    document.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  }
+
   function init() {
     buildDefs();
     fillSeries();
     injectSvgCss();
     bind();
+    syncTabs();
+    initPin();
     renderAll();
   }
 

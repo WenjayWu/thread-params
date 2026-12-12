@@ -122,11 +122,12 @@
     out.push(dimH(X(-b / 2), X(b / 2), Y(R) - 20, 'b = ' + len(b, opt),
       ' marker-start="url(#arr)" marker-end="url(#arr)"'));
 
-    // 牙高
+    // 牙高（标注放左侧上方，避开右侧直径引线）
     var hx = X(xMax - 0.05 * P);
     out.push(line(X(xMin), Y(R), hx + 8, Y(R), 'svg-thin-dash'));
     out.push(line(X(xMin), Y(r1), hx + 8, Y(r1), 'svg-thin-dash'));
-    out.push(dimV(hx, Y(R), Y(r1), 'h = ' + len(h, opt)));
+    out.push(line(hx, Y(R), hx, Y(r1), 'svg-dim', ' marker-start="url(#arr)" marker-end="url(#arr)"'));
+    out.push(txt(hx - 10, (Y(R) + Y(r1)) / 2 - 18, 'h = ' + len(h, opt), 'svg-dimt', 'end'));
 
     // 直径引线
     var rows = [['d', res.d, R], ['d₂', res.d2, r2], ['d₁', res.d1, r1]];
@@ -170,12 +171,12 @@
       out.push(line(xx, cy + Rp, xx, cy + Rp - Math.min(Rp * 0.42, 9), 'svg-thin'));
     }
 
-    // 螺距尺寸
+    // 螺距尺寸（标注合并成一行，避免与 P 字母叠字）
     var px1 = x0 + 1 * res.P * s, px2 = x0 + 2 * res.P * s;
     out.push(line(px1, cy - Rp - 6, px1, cy - Rp - 26, 'svg-thin-dash'));
     out.push(line(px2, cy - Rp - 6, px2, cy - Rp - 26, 'svg-thin-dash'));
-    out.push(dimH(px1, px2, cy - Rp - 20, 'P', ' marker-start="url(#arr)" marker-end="url(#arr)"'));
-    out.push(txt((px1 + px2) / 2, cy - Rp - 34, len(res.P, opt) + ' ' + unitLabel(opt), 'svg-dimt', 'middle'));
+    out.push(dimH(px1, px2, cy - Rp - 20, 'P = ' + len(res.P, opt) + ' ' + unitLabel(opt),
+      ' marker-start="url(#arr)" marker-end="url(#arr)"'));
 
     // 直径
     out.push(line(xe, cy - Rp, xe + 24, cy - Rp, 'svg-leader'));
@@ -325,12 +326,12 @@
   /* 图内文字/线宽。app.js 会把这段注入页面 <head>，导出 SVG 时原样内联，
      两边共用这一份，改这里就行。 */
   var SVG_CSS =
-    '.svg-t{fill:#e3edf8;font:12.5px "Segoe UI",system-ui,sans-serif}' +
+    '.svg-t{fill:#e3edf8;font:15px "Segoe UI",system-ui,sans-serif}' +
     '.svg-dim{stroke:#a9bccf;stroke-width:1}' +
-    '.svg-dimt{fill:#d3e2f2;font:11.5px "Segoe UI",system-ui,sans-serif}' +
-    '.svg-ann{fill:#f6c877;font:12.5px "Segoe UI",system-ui,sans-serif}' +
-    '.svg-lbl{fill:#dcebff;font:12.5px "Segoe UI",system-ui,sans-serif}' +
-    '.svg-note{fill:#aec1d4;font:11px "Segoe UI",system-ui,sans-serif}' +
+    '.svg-dimt{fill:#d3e2f2;font:13.5px "Segoe UI",system-ui,sans-serif}' +
+    '.svg-ann{fill:#f6c877;font:15px "Segoe UI",system-ui,sans-serif}' +
+    '.svg-lbl{fill:#dcebff;font:15px "Segoe UI",system-ui,sans-serif}' +
+    '.svg-note{fill:#aec1d4;font:13px "Segoe UI",system-ui,sans-serif}' +
     '.svg-thin{stroke:#8ba2b9;stroke-width:1}' +
     '.svg-thin-dash{stroke:#7d94ac;stroke-width:1;stroke-dasharray:4 4}' +
     '.svg-center{stroke:#7d94ac;stroke-width:1;stroke-dasharray:12 3 2 3}' +
