@@ -93,7 +93,7 @@ thread-params/
 ├── styles.css
 ├── data.js              ← 标准数据表（只存独立参数）
 ├── core.js              ← 牙型公式、四张图的轮廓采样
-├── draw.js              ← 三张 SVG 工程图
+├── draw.js              ← 四张 SVG 工程图
 ├── app.js               ← 界面装配
 ├── build.mjs            ← 把上面五个文件内联成 thread-params.html
 ├── tests/
